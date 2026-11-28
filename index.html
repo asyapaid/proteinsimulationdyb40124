@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein Purification Lab</title>
+<style>
+:root{
+  --bg:#eef2f5; --panel:#ffffff; --ink:#1b2631; --muted:#566473; --line:#d3dce4;
+  --accent:#0d6b88; --accent-ink:#ffffff; --accent-soft:#e2f0f5;
+  --prompt:#fff6e5; --prompt-line:#d99a2b; --warn:#9c4313; --good:#24734a;
+  --a280:#1f5fbf; --act:#cf2f2b; --salt:#ad2f97;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+h2{font-size:1.2rem} h3{font-size:1.02rem}
+p{margin:.4em 0 .7em}
+button,input,select{font:inherit;color:inherit}
+.topbar{background:#0b4f66;color:#fff;padding:10px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.topbar .row{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.topbar .title{font-weight:700;font-size:1.05rem;margin-right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:.88rem;white-space:nowrap}
+.topbar .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grid2>*{min-width:0}
+@media (min-width:980px){.grid2{grid-template-columns:400px minmax(0,1fr)}}
+.grid-even{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:860px){.grid-even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;touch-action:manipulation;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{border-color:#c98b6a;color:var(--warn)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sel{background:var(--accent-soft);border-color:var(--accent);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.teach{background:#f2f8fb;border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:10px 0}
+.teach h3{color:#0b4f66;margin-bottom:.3em}
+.prompt{background:var(--prompt);border-left:4px solid var(--prompt-line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.prompt h3{color:#7a4f06;margin-bottom:.3em}
+.prompt ul,.teach ul{margin:.3em 0 .3em 1.2em;padding:0}
+details.more{margin:8px 0;border:1px solid var(--line);border-radius:8px;background:#fff}
+details.more>summary{cursor:pointer;padding:10px 12px;min-height:44px;display:flex;align-items:center;font-weight:600;color:#0b4f66;list-style:none}
+details.more>summary::before{content:"\25B8";margin-right:8px}
+details.more[open]>summary::before{content:"\25BE"}
+details.more>div{padding:0 12px 10px}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.note-warn{color:var(--warn);font-weight:600}
+.note-good{color:var(--good);font-weight:600}
+canvas{display:block;width:100%;background:#fff;border-radius:8px}
+canvas.interactive{touch-action:pan-y}
+.stepper{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.stepper input{width:5.5em;min-height:44px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:6px}
+.stepper .btn{min-width:48px;padding:6px 10px}
+label.lbl{display:block;font-weight:600;margin-top:6px}
+table.data{border-collapse:collapse;width:100%;font-size:.95rem}
+table.data th,table.data td{border:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top}
+table.data th{background:#eef3f7;text-align:center}
+table.data td:first-child,table.data th:first-child{text-align:left}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.est input,.est select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+.est td{padding:4px}
+.media-group{margin:10px 0 2px;font-weight:700;color:#0b4f66}
+.mrow{display:grid;grid-template-columns:minmax(8.5rem,11rem) minmax(0,1fr);gap:8px;align-items:center;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px 8px;margin:6px 0;min-height:48px;cursor:pointer;text-align:left}
+.mrow.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-soft)}
+.mrow .nm{font-weight:600;line-height:1.2}
+.mrow .nm small{display:block;font-weight:400;color:var(--muted)}
+.track{position:relative;height:26px;background:repeating-linear-gradient(90deg,#f1f4f7 0,#f1f4f7 33.33%,#e7ecf1 33.33%,#e7ecf1 33.6%)}
+.band{position:absolute;top:5px;bottom:5px;background:#5c9fb8;border-radius:5px}
+.mrow.sel .band{background:var(--accent)}
+.estline{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed #c0392b}
+.axisrow{display:grid;grid-template-columns:minmax(8.5rem,11rem) minmax(0,1fr);gap:8px;padding:0 9px}
+.axis{position:relative;height:40px;font-size:.8rem;color:var(--muted)}
+.axis span{position:absolute;transform:translateX(-50%);top:2px;white-space:nowrap}
+.axis b{position:absolute;transform:translateX(-50%);top:20px;color:#c0392b;font-weight:600;white-space:nowrap}
+svg.diag{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.drawer-bg{position:fixed;inset:0;background:rgba(10,25,35,.45);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:#fff;z-index:41;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 40px;box-shadow:-4px 0 18px rgba(0,0,0,.2)}
+.drawer .dh{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:10px;z-index:2}
+.modal-bg{position:fixed;inset:0;background:rgba(10,25,35,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:90vh;overflow-y:auto;padding:18px}
+.modal img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+.startcards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:860px){.startcards{grid-template-columns:1fr 1fr}}
+.bigbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bigbtns .btn{min-height:64px;font-weight:600}
+.legend-inline{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:4px}
+.pill{display:inline-block;border-radius:6px;padding:1px 7px;background:#eef3f7;font-size:.85rem}
+.ref h3{margin-top:1.2em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="row" id="topbar"></div></header>
+<main class="wrap" id="app"><p>Loading…</p></main>
+<div id="drawer"></div>
+<div id="modal"></div>
+<noscript><p style="padding:16px">This simulation needs JavaScript to run.</p></noscript>
+<script>
+'use strict';
+(function(){
+/* ======================================================================
+   DYB40124 Industrial Biotechnology – Lab 1 Part A
+   Protein purification simulation: gel filtration + ion exchange (DEAE)
+   Original implementation. Model: Gaussian elution peaks per protein.
+   ====================================================================== */
+
+// ---------------- Constants ----------------
+var NFRAC = 125;          // fractions collected per column
+var FRAC_VOL = 4;         // mL per fraction
+var V0 = 25, VT = 110;    // GF: void (excluded) and total (fully included) elution, in fractions
+var SALT_FRONT = 32, SALT_END = 125; // IEX: gradient emerges at fraction 32, ends at last fraction
+var FLOW_THROUGH = 20;    // IEX: unbound protein elutes here
+var M_PER_CHARGE = 0.035; // molar salt needed per unit of net negative charge (DEAE)
+var HOURS_COLUMN = 5, HOURS_ASSAY = 2;
+var PK = {Ct:3.1, D:3.9, E:4.1, H:6.0, C:8.3, Nt:8.0, Y:10.1, K:10.5, R:12.5};
+
+var MEDIA = [
+  {key:'P60',  name:'Bio-Gel P-60',  sup:'Bio-Gel',  bead:'polyacrylamide', inc:3000,  ex:60000},
+  {key:'P150', name:'Bio-Gel P-150', sup:'Bio-Gel',  bead:'polyacrylamide', inc:15000, ex:150000},
+  {key:'P300', name:'Bio-Gel P-300', sup:'Bio-Gel',  bead:'polyacrylamide', inc:60000, ex:400000},
+  {key:'G50',  name:'Sephadex G-50', sup:'Sephadex', bead:'dextran', inc:1500, ex:30000},
+  {key:'G100', name:'Sephadex G-100',sup:'Sephadex', bead:'dextran', inc:4000, ex:150000},
+  {key:'S200', name:'Sephacryl S-200 HR', sup:'Sephadex', bead:'dextran/bis-acrylamide, high resolution (same supplier as Sephadex)', inc:5000, ex:250000, hires:true},
+  {key:'A54',  name:'Ultrogel AcA 54', sup:'Ultrogel', bead:'polyacrylamide/agarose', inc:6000,  ex:70000},
+  {key:'A44',  name:'Ultrogel AcA 44', sup:'Ultrogel', bead:'polyacrylamide/agarose', inc:12000, ex:130000},
+  {key:'A34',  name:'Ultrogel AcA 34', sup:'Ultrogel', bead:'polyacrylamide/agarose', inc:20000, ex:400000}
+];
+function mediumByKey(k){ for (var i=0;i<MEDIA.length;i++) if (MEDIA[i].key===k) return MEDIA[i]; return null; }
+
+// ---------------- Mixtures ----------------
+// residues: [Asp, Glu, His, Lys, Arg, Tyr, Cys] aggregated over the whole native molecule
+// subs: [[number of chains, chain MW], ...]; mg: amount in starting mixture; sa: specific activity (U/mg) if this is the target
+var EASY3_DEF = [
+  {res:[28,32,20,48,12,10,3], subs:[[1,40000]], mg:10, sa:200},
+  {res:[28,32,20,48,12,10,3], subs:[[1,20000]], mg:10, sa:200},   // same pI as P1, same size as P3
+  {res:[33,18,36,25,12,10,3], subs:[[1,20000]], mg:10, sa:200}
+];
+// compact rows: D,E,H,K,R,Y,C, mg, U/mg, n1, kDa1 [, n2, kDa2]
+var COMPLEX_ROWS = [
+[63,75,38,87,49,48,10,10,300,4,39],[51,84,25,83,51,33,0,15,850,2,58,1,20],[32,42,17,28,24,27,9,30,1100,2,40],
+[30,33,14,45,19,17,7,12.5,900,1,58],[30,46,12,61,25,25,8,15,1100,2,39],[78,104,38,86,70,43,20,5,650,4,43],
+[38,63,26,30,35,26,5,25,350,2,51],[12,15,5,14,9,8,2,2.5,1650,1,26],[16,19,6,24,14,10,5,25,1100,1,39],
+[34,33,14,48,19,20,7,10,400,4,16],[33,37,12,38,25,24,8,10,750,1,75],[17,27,10,18,19,14,1,40,1150,1,30,1,12],
+[18,18,7,16,12,10,3,20,1100,1,34],[23,31,10,29,18,19,6,12.5,450,1,55],[55,65,28,101,39,34,6,5,1300,2,55],
+[9,10,5,17,6,5,2,30,1050,2,10],[30,37,19,44,23,22,4,30,1200,2,31,2,9],[28,34,16,47,28,16,4,5,400,1,45,1,18],
+[6,9,4,6,7,5,2,15,1300,1,17],[23,27,13,34,18,19,6,2.5,450,1,56],[89,91,44,72,70,46,22,2.5,400,4,45],
+[56,54,27,107,31,24,7,40,950,4,26],[13,15,7,15,13,9,4,25,1550,2,16],[19,27,11,18,19,16,2,2.5,1500,1,47],
+[33,33,16,20,29,19,1,20,1600,2,28,1,10],[71,90,45,106,54,40,20,30,650,4,42],[33,37,15,48,23,15,8,10,1250,2,31],
+[12,13,5,18,8,7,1,25,1550,1,24],[23,23,13,26,19,12,2,5,1250,1,33,1,16],[43,46,11,30,31,21,5,2.5,1450,2,40],
+[38,41,19,79,23,19,1,10,1400,2,25,1,20],[12,17,4,20,10,10,2,10,1150,2,16],[12,19,7,14,12,12,2,5,350,1,34],
+[23,34,8,48,20,18,5,40,1200,1,55],[28,42,18,46,29,21,8,15,600,1,70],[27,31,13,32,24,16,5,25,700,1,64],
+[20,22,5,19,14,11,0,10,200,1,36],[7,11,3,13,5,6,2,10,1400,1,19],[18,19,8,21,12,10,3,40,1600,2,19],
+[48,57,14,68,38,32,3,5,650,2,46],[33,48,18,53,27,22,5,5,750,2,43],[5,8,3,5,4,5,1,20,1000,1,14],
+[48,45,23,53,37,28,4,5,700,4,22],[54,66,31,77,48,38,14,15,850,4,30],[39,42,14,46,26,20,9,5,850,2,37],
+[36,35,17,44,28,17,7,12.5,350,1,67],[24,30,11,30,17,15,6,2.5,1600,2,25],[20,28,7,28,22,15,3,5,1400,1,54],
+[30,34,14,18,25,14,6,7.5,1600,2,29],[42,49,19,57,30,26,14,40,350,2,50],[36,46,22,47,39,27,3,40,200,1,55,2,22],
+[32,32,11,50,18,22,4,20,1150,2,32],[19,24,14,12,18,15,1,30,200,1,51],[30,31,12,44,27,18,8,7.5,850,2,31],
+[26,36,11,38,19,21,7,30,400,1,62],[21,22,10,30,18,13,2,10,200,1,40],[51,49,25,72,43,33,10,10,1700,2,51],
+[45,60,19,64,34,35,3,5,900,2,38,2,15],[38,37,14,44,35,28,0,10,350,1,79],[20,19,7,17,14,9,3,5,1400,1,38]
+];
+// Mystery proteins for random assignment: NOT purifiable to >=90% by any single column,
+// but purifiable to >=90% by one gel filtration + one ion exchange step (either order). Checked offline.
+var RANDOM_POOL = [1,2,8,12,14,17,19,20,23,24,26,27,29,32,33,36,38,39,40,42,43,44,45,50,55,58];
+
+function makeProtein(d){
+  var p = {res:d.res.slice(), subs:d.subs.map(function(s){return s.slice();}), mg:d.mg, sa:d.sa};
+  p.chains = 0; p.native = 0;
+  p.subs.forEach(function(s){ p.chains += s[0]; p.native += s[0]*s[1]; });
+  p.pI = calcPI(p);
+  return p;
+}
+var EASY3 = EASY3_DEF.map(makeProtein);
+var COMPLEX = COMPLEX_ROWS.map(function(r){
+  var subs=[[r[9], r[10]*1000]]; if (r.length>11) subs.push([r[11], r[12]*1000]);
+  return makeProtein({res:r.slice(0,7), subs:subs, mg:r[7], sa:r[8]});
+});
+
+// ---------------- Model ----------------
+function netCharge(p, pH){
+  var r=p.res, n=p.chains;
+  function pos(pk){ return 1/(1+Math.pow(10, pH-pk)); }
+  function neg(pk){ return -1/(1+Math.pow(10, pk-pH)); }
+  return r[0]*neg(PK.D)+r[1]*neg(PK.E)+r[6]*neg(PK.C)+r[5]*neg(PK.Y)+n*neg(PK.Ct)
+       + r[2]*pos(PK.H)+r[3]*pos(PK.K)+r[4]*pos(PK.R)+n*pos(PK.Nt);
+}
+function calcPI(p){
+  var lo=0, hi=14;
+  for (var i=0;i<50;i++){ var m=(lo+hi)/2; if (netCharge(p,m)>0) lo=m; else hi=m; }
+  return (lo+hi)/2;
+}
+function erf(x){
+  var s = x<0?-1:1; x=Math.abs(x);
+  var t=1/(1+0.3275911*x);
+  var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+function Phi(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+function areaIn(pk, a, b){ if (!pk) return 0; return Math.max(0, Phi((b+0.5-pk.c)/pk.sd) - Phi((a-0.5-pk.c)/pk.sd)); }
+function density(pk, x){ if (!pk) return 0; var z=(x-pk.c)/pk.sd; return Math.exp(-0.5*z*z)/(pk.sd*2.5066282746); }
+
+// One elution peak {c: centre (fraction), sd: width (fractions)} per protein, or null if not eluted / absent.
+function columnPeaks(mix, amounts, col){
+  return mix.map(function(p, i){
+    var mg = amounts[i];
+    if (!(mg > 1e-9)) return null;
+    if (col.type === 'GF'){
+      var m = mediumByKey(col.medium);
+      var kav = (Math.log(m.ex) - Math.log(p.native)) / (Math.log(m.ex) - Math.log(m.inc));
+      kav = Math.min(1, Math.max(0, kav));
+      var ve = V0 + kav*(VT - V0);
+      var sd = 2.0 + 0.012*ve*Math.sqrt(mg/10);
+      if (m.hires) sd *= 0.67;
+      return {c:ve, sd:sd, state: kav<=0 ? 'excluded' : (kav>=1 ? 'included' : 'resolved')};
+    }
+    // Ion exchange on DEAE-cellulose (positively charged): binds proteins that are net negative (buffer pH > pI)
+    var z = netCharge(p, col.pH);
+    if (col.pH <= p.pI || z >= 0) return {c:FLOW_THROUGH, sd:2.5+0.25*Math.sqrt(mg), state:'unbound'};
+    var M = M_PER_CHARGE * (-z);
+    if (M <= col.s) return {c:SALT_FRONT+1, sd:1.5+0.1*Math.sqrt(mg), state:'front', molar:M};
+    if (M > col.e) return null; // still bound at the end of the gradient: never eluted
+    return {c: SALT_FRONT + (SALT_END-SALT_FRONT)*(M-col.s)/(col.e-col.s),
+            sd: 1.0 + 0.6*Math.sqrt(mg/10)*Math.sqrt(0.5/(col.e-col.s)), state:'gradient', molar:M};
+  });
+}
+function poolAmounts(amounts, peaks, a, b){
+  return amounts.map(function(mg, i){ return peaks[i] ? mg*areaIn(peaks[i], a, b) : 0; });
+}
+function fractionAmounts(amounts, peaks, n){ return poolAmounts(amounts, peaks, n, n); }
+function sum(a){ var s=0; for (var i=0;i<a.length;i++) s+=a[i]; return s; }
+function makeRow(method, detail, amounts, mix, t, init, hours){
+  var p = sum(amounts), u = amounts[t]*mix[t].sa;
+  if (!init) return {m:method, d:detail, p:p, u:u, y:100, e:1, c:0};
+  var y = u/init.u*100;
+  var e = (p>0 && u>0) ? (u/p)/(init.u/init.p) : 0;
+  var c = u>0.005 ? hours*100/u : null;
+  return {m:method, d:detail, p:p, u:u, y:y, e:e, c:c};
+}
+
+// ---------------- State ----------------
+var S = null;  // persisted
+var UI = {screen:'start', gel:'2d', guide:0, panel:null, view:null, gelAt:null, subBlot:false, frac:50, subGel:null, drawer:null, modal:null,
+          draftGF:null, draftPH:null, draftS:0, draftE:0.5, shot:false, dragEdge:null};
+
+function mixOf(st){ return (st||S).mode==='easy3' ? EASY3 : COMPLEX; }
+function mixName(st){ return (st||S).mode==='easy3' ? 'Easy3 mixture' : 'Complex mixture'; }
+function targetName(st){ st=st||S; return st.mode==='easy3' ? 'Protein '+(st.target+1) : 'Mystery protein #'+(st.target+1); }
+
+function newRun(mode, target, keep){
+  var mix = mode==='easy3' ? EASY3 : COMPLEX;
+  var amounts = mix.map(function(p){ return p.mg; });
+  var st = {v:1, mode:mode, target:target, amounts:amounts, hours:0, rows:[], steps:[], col:null, assayed:false,
+            pool:{a:1,b:NFRAC}, checked:null, archive: keep ? keep.archive : [],
+            est: keep ? keep.est : {easy3:[{},{},{}], mystery:{}}, done: keep ? keep.done : false};
+  if (mode==='mystery' && (!keep || keep.mode!=='mystery' || keep.target!==target)) st.est.mystery = {};
+  st.rows.push(makeRow('Initial', mixName(st), amounts, mix, target, null, 0));
+  st.rows[0].y=100; st.rows[0].e=1; st.rows[0].c=0;
+  return st;
+}
+function initRow(){ return S.rows[0]; }
+// The column being shown: the live column, or a completed step being reviewed (read-only).
+function runCtx(){
+  if (UI.view!=null && S.steps && S.steps[UI.view]){
+    var st=S.steps[UI.view];
+    return {col:st.col, amounts:st.before, assayed:st.assayed, checked:{a:st.a,b:st.b}, pool:{a:st.a,b:st.b}, target:S.target, step:UI.view+1, ro:true};
+  }
+  return {col:S.col, amounts:S.amounts, assayed:S.assayed, checked:S.checked, pool:S.pool, target:S.target, step:stepNo(), ro:false};
+}
+// Sample after k completed steps (k=0: initial mixture)
+function amountsAt(k){ var n=S.steps.length; return k<n ? S.steps[k].before : S.amounts; }
+
+// ---------------- LMS (SCORM 1.2) + local storage ----------------
+var LMS = (function(){
+  var api=null, finished=false, t0=Date.now(), KEY='pp-dyb40124-lab1-v1';
+  function find(w){ var n=0; try{ while (w && !w.API && w.parent && w.parent!==w && n<12){ n++; w=w.parent; } return (w && w.API) ? w.API : null; }catch(e){ return null; } }
+  try { api = find(window) || (window.opener ? find(window.opener) : null); } catch(e){ api=null; }
+  function init(){
+    if (!api) return;
+    try{ api.LMSInitialize('');
+      var st = api.LMSGetValue('cmi.core.lesson_status');
+      if (!st || st==='not attempted') api.LMSSetValue('cmi.core.lesson_status','incomplete');
+      api.LMSCommit('');
+    }catch(e){}
+  }
+  function load(){
+    var s='';
+    if (api){ try{ s = api.LMSGetValue('cmi.suspend_data') || ''; }catch(e){} }
+    if (!s){ try{ s = window.localStorage.getItem(KEY) || ''; }catch(e){} }
+    if (!s) return null;
+    try{ return JSON.parse(s); }catch(e){ return null; }
+  }
+  function save(str){
+    if (api){ try{ api.LMSSetValue('cmi.suspend_data', str); api.LMSCommit(''); }catch(e){} }
+    try{ window.localStorage.setItem(KEY, str); }catch(e){}
+  }
+  function complete(){ if (api){ try{ api.LMSSetValue('cmi.core.lesson_status','completed'); api.LMSCommit(''); }catch(e){} } }
+  function pad(n,w){ n=String(n); while(n.length<w) n='0'+n; return n; }
+  function finish(){
+    if (!api || finished) return; finished=true;
+    var s=Math.round((Date.now()-t0)/1000);
+    try{
+      api.LMSSetValue('cmi.core.session_time', pad(Math.floor(s/3600),4)+':'+pad(Math.floor(s/60)%60,2)+':'+pad(s%60,2));
+      api.LMSSetValue('cmi.core.exit','suspend'); api.LMSCommit(''); api.LMSFinish('');
+    }catch(e){}
+  }
+  return {init:init, load:load, save:save, complete:complete, finish:finish, has:function(){return !!api;}};
+})();
+
+function r4(x){ return x==null ? null : Math.round(x*10000)/10000; }
+function save(){
+  if (UI.shot || !S) return;
+  var o = JSON.parse(JSON.stringify(S));
+  o.amounts = o.amounts.map(function(x){ return Number(x.toPrecision(6)); });
+  function packRows(rows){ rows.forEach(function(r){ ['p','u','y','e','c'].forEach(function(k){ r[k]=r4(r[k]); }); }); }
+  packRows(o.rows); o.archive.forEach(function(a){ packRows(a.rows); });
+  var str = JSON.stringify(o);
+  while (str.length > 4000 && o.archive.length){ o.archive.shift(); str = JSON.stringify(o); }
+  LMS.save(str);
+}
+
+// ---------------- Helpers ----------------
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fx(x,d){ return (x==null || !isFinite(x)) ? '–' : x.toFixed(d); }
+function niceCeil(v){
+  if (!(v>0)) return 1;
+  var e=Math.pow(10, Math.floor(Math.log10(v))), f=v/e;
+  var n = f<=1?1: f<=1.2?1.2: f<=1.5?1.5: f<=2?2: f<=2.5?2.5: f<=3?3: f<=4?4: f<=5?5: f<=6?6: f<=8?8: 10;
+  return n*e;
+}
+function colTitle(col){
+  if (!col) return '';
+  if (col.type==='GF') return 'Gel filtration on '+mediumByKey(col.medium).name;
+  return 'Ion exchange chromatography on DEAE-cellulose · pH '+col.pH.toFixed(1)+' · salt '+col.s.toFixed(2)+' → '+col.e.toFixed(2)+' M';
+}
+function colShort(col){
+  if (col.type==='GF') return mediumByKey(col.medium).name;
+  return 'DEAE-cellulose, pH '+col.pH.toFixed(1)+', '+col.s.toFixed(2)+'–'+col.e.toFixed(2)+' M';
+}
+function stepNo(){ return S.rows.length; }
+function estList(){
+  // returns [{label, pI, mw(Da)}] from the student's own estimates
+  var out=[];
+  function num(v){ var x=parseFloat(v); return isFinite(x)?x:null; }
+  function mw(v){ var x=num(v); if (x==null || x<=0) return null; return x>=1000 ? x : x*1000; }
+  if (S.mode==='easy3'){
+    S.est.easy3.forEach(function(e,i){ out.push({label:'P'+(i+1), pI:num(e.pI), mw:mw(e.mw)}); });
+  } else {
+    out.push({label:'#'+(S.target+1), pI:num(S.est.mystery.pI), mw:mw(S.est.mystery.mw)});
+  }
+  return out;
+}
+
+// ---------------- Teaching text (wording follows the Lab 1 manual and slides) ----------------
+var T = {
+intro:
+ '<p>Proteins are purified using techniques that separate them according to differences in charge, size, hydrophobicity and molecular recognition (affinity). '+
+ 'In this unit you will isolate a certain protein of interest from a mixture using two different chromatography techniques based on <b>charge</b> (ion exchange chromatography) and <b>size</b> (gel filtration). '+
+ 'Later, you will be given a mystery protein and you will devise your own procedure to purify it.</p>',
+page2d:
+ '<h3>2D-PAGE</h3><p>2D-PAGE (two-dimensional polyacrylamide gel electrophoresis) separates the proteins in the <b>first dimension by isoelectric point (pI)</b>, followed by polyacrylamide gel electrophoresis in SDS in the <b>second dimension</b>; i.e. in the first dimension the proteins separate in order of isoelectric point and in the second dimension they separate in order of <b>subunit MW</b>.</p>'+
+ '<p>Look at the pattern of the spots. Estimate the pI and subunit MW of each protein and record your estimation.</p>',
+reading:
+ '<p>Read a spot\'s <b>pI</b> against the pH scale along the top, and its <b>subunit MW</b> against the M<sub>r</sub> scale on the left. The M<sub>r</sub> scale is logarithmic, so the gaps between marks are not equal.</p>',
+equal:
+ '<p>Note that the size of each spot is the same, indicating that there are equal amounts of each protein in the mixture.</p>',
+tells:
+ '<h3>What does this gel tell you?</h3><p><b>Gel filtration</b> separates based on size. <b>Ion exchange</b> separates based on charges.</p>'+
+ '<p>Use the charge guide to draw a line at a buffer pH. Proteins whose pI is <b>below</b> that pH are <b>negatively charged</b> in that buffer; proteins whose pI is <b>above</b> it are <b>positively charged</b>.</p>',
+blot:
+ '<h3>Immunoblot</h3><p>The immunoblot uses an antibody that recognises only your target protein, so only its spot appears. Compare it with the 2D-PAGE to find which spot is your protein. After purification, use 2D-PAGE to check purity.</p>',
+gf:
+ '<h3>Choosing a gel filtration medium</h3><p>The media are representative products from three different suppliers: <b>Bio-Gel, Sephadex and Ultrogel</b>. To get the best separation, choose a medium whose <b>fractionation range</b> matches as closely as possible the span of MW in your mixture. <b>Remember, these are native MW while SDS-PAGE gives subunit MW.</b></p>',
+gfRange:
+ '<p>Each medium is a bed of porous beads. Large proteins cannot enter the pores, so they travel round the beads and come off first. Small proteins enter the pores, take a longer path and come off later: <b>smaller fraction number → eluted first; bigger fraction number → eluted later</b>.</p>'+
+ '<ul><li>Proteins <b>larger</b> than the top of the range cannot enter any pores and all come off together first (around fraction 25).</li>'+
+ '<li>Proteins <b>smaller</b> than the bottom of the range enter all the pores and all come off together last (around fraction 110).</li>'+
+ '<li>Only proteins whose native MW lies <b>inside</b> the range are separated from one another. A very wide range squeezes them closer together.</li></ul>',
+native:
+ '<p>SDS separates a protein into its polypeptide subunits, so SDS-PAGE (the second dimension of 2D-PAGE) gives <b>subunit MW</b>. On a gel filtration column the protein stays intact and behaves according to its <b>native MW</b>. For example, a protein made of four 25K subunits runs as a 100K protein on gel filtration.</p>',
+deae:
+ '<h3>DEAE-cellulose</h3><p>Ion exchange chromatography separates proteins based on differences in net surface charge, which is highly pH dependent. Anion exchangers employ a positively charged resin interacting with an exchangeable anion; cation exchangers employ a negatively charged resin interacting with an exchangeable cation.</p>'+
+ '<p><b>DEAE-cellulose</b> is a "weak" anion exchanger: it has <b>positive charge</b> except at very basic pH values (it loses its charge above pH 9). <b>DEAE will bind to negatively charged proteins.</b></p>',
+ph:
+ '<h3>Buffer pH, pI and net charge</h3><p>Column equilibration pH is an important parameter in ion exchange chromatography as it can affect protein charge and, depending on the resin, the charge on the column.</p>'+
+ '<p>If the pH of the buffer is the same as the pI of the protein, then the protein will carry <b>zero net charge</b>. (Not zero charge — the positive charges exactly equal the negative charges, so there is a net zero charge.) '+
+ 'If the protein is suspended in a buffer whose pH value is <b>less than the protein\'s pI</b>, the protein will pick up protons from the buffer and hence have a <b>net positive charge</b>. '+
+ 'Conversely, if the protein is suspended in a buffer <b>more alkaline than the protein\'s pI</b>, the protein will lose protons to the buffer and become <b>net negatively charged</b>. '+
+ 'This is an important concept in understanding how proteins interact with ion-exchange media.</p>',
+salt:
+ '<h3>Salt gradient</h3><p>In order to elute any proteins bound to the column, you need to wash the column with a buffered salt solution. If the concentration of this solution increases with time, then the proteins will be eluted in order of their charge.</p>'+
+ '<p>The salt gradient starts to emerge from the column at <b>fraction 32</b>. Anything present in the earlier fractions represents material that did not bind to the column and was washed straight through.</p>'+
+ '<p>Proteins with a large negative charge need more salt to elute. If the end of the gradient is too low, they are never eluted and stay on the column. Adjust the salt gradient to ensure that all bound proteins are eluted.</p>',
+redblue:
+ '<p><b>Why might the red peak not sit on a big blue peak?</b> The blue trace (A<sub>280</sub>) shows <i>all</i> the proteins in each fraction. The red trace shows the activity of <i>your enzyme only</i>, on its own scale (right axis). '+
+ 'If your enzyme is only a small part of the total protein, its activity peak can sit under a small blue peak, a shoulder, or where the blue trace looks low. Pool according to the red (activity) trace, then check purity by 2D-PAGE and immunoblot.</p>',
+assay:
+ '<h3>Assay enzyme activity</h3><p>The A<sub>280</sub> trace (blue) shows where protein came off the column. To find which fractions contain <b>your enzyme</b>, assay the enzyme activity (red trace). Each assay costs ' + HOURS_ASSAY + ' hours.</p>',
+pool:
+ '<h3>Pool fractions</h3><p>You need to pool and keep the fractions containing the enzyme activity and throw the rest away. Indicate which fractions are to be pooled, then press <b>Check</b>. The extent of the pool is shown in grey. You can change it if you want and then check it again. Press <b>OK</b> when you are satisfied.</p>'+
+ '<p class="small muted">A wider pool keeps more of the enzyme (higher yield) but may also collect other proteins (lower enrichment). A narrower pool is purer but loses enzyme.</p>',
+abandon:
+ '<p><b>Abandon this step and continue</b> discards these fractions and returns you to the sample as it was before this column. The time already spent on this column and any assays still counts towards the cost.</p>',
+table:
+ '<ul class="small">'+
+ '<li><b>Protein weight (mg)</b>: total protein in the sample after this step.</li>'+
+ '<li><b>Enzyme (Units)</b>: total activity of your target enzyme in the sample.</li>'+
+ '<li><b>Yield (%)</b>: enzyme units now ÷ enzyme units in the initial mixture × 100.</li>'+
+ '<li><b>Enrich</b>: how many times the specific activity (units per mg of protein) has increased compared with the initial mixture (purification fold).</li>'+
+ '<li><b>Cost (h/100U)</b>: total hours of work so far per 100 units of enzyme recovered. Each column costs '+HOURS_COLUMN+' h and each assay '+HOURS_ASSAY+' h, including abandoned runs.</li></ul>'
+};
+
+// ---------------- Drawing: elution profile ----------------
+function setupCanvas(cv, h){
+  var w = cv.parentElement.clientWidth || 600;
+  var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  cv.style.height = h+'px';
+  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  var ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx, w:w, h:h};
+}
+function chartHeight(w){ return Math.round(Math.min(540, Math.max(300, w*0.56))); }
+
+function drawElution(cv){
+  var S = runCtx(); // shadows the global state: draw whichever column is being viewed
+  var w0 = cv.parentElement.clientWidth || 600;
+  var g = setupCanvas(cv, chartHeight(w0)), ctx=g.ctx, W=g.w, H=g.h;
+  var mix = mixOf(), col=S.col, peaks=columnPeaks(mix, S.amounts, col), t=S.target;
+  var small = W < 520;
+  var L = small?50:62, R = S.assayed ? (small?52:68) : 18, Tp = small?58:62, B = small?46:52;
+  var pw = W-L-R, ph = H-Tp-B;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  // sample curves
+  var xs=[], a280=[], act=[], maxA=0, maxU=0;
+  for (var x=0.5; x<=NFRAC+0.5; x+=0.25){
+    var s=0; for (var i=0;i<mix.length;i++) if (peaks[i]) s += S.amounts[i]*density(peaks[i], x);
+    var A = s/FRAC_VOL, U = peaks[t] ? S.amounts[t]*density(peaks[t], x)*mix[t].sa : 0;
+    xs.push(x); a280.push(A); act.push(U); if (A>maxA) maxA=A; if (U>maxU) maxU=U;
+  }
+  var ymax = niceCeil(Math.max(0.1, maxA*1.12)), umax = niceCeil(Math.max(1, maxU*1.12));
+  function X(f){ return L + (f-0.5)/NFRAC*pw; }
+  function Y(a){ return Tp + ph - a/ymax*ph; }
+  function YU(u){ return Tp + ph - u/umax*ph; }
+  // titles
+  ctx.fillStyle='#1b2631'; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  ctx.font = (small?'600 13px ':'600 15px ')+'system-ui,sans-serif';
+  ctx.fillText(colTitle(col), W/2, 20, W-10);
+  ctx.font = (small?'12px ':'13px ')+'system-ui,sans-serif'; ctx.fillStyle='#566473';
+  ctx.fillText(mixName()+' · target: '+targetName()+' · step '+S.step, W/2, 38, W-10);
+  // grid + axes
+  ctx.strokeStyle='#e3e9ee'; ctx.lineWidth=1;
+  for (var k=0;k<=5;k++){ var yy=Tp+ph*k/5; ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(L+pw,yy); ctx.stroke(); }
+  ctx.strokeStyle='#9aa7b3'; ctx.strokeRect(L,Tp,pw,ph);
+  ctx.fillStyle='#1b2631'; ctx.font='12px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='top';
+  for (var f=0; f<=NFRAC; f+=5){
+    var xx=X(f+0.5); var major = f%10===0;
+    ctx.strokeStyle='#5b6876'; ctx.beginPath(); ctx.moveTo(xx,Tp+ph); ctx.lineTo(xx,Tp+ph+(major?6:3)); ctx.stroke();
+    if (major && (!small || f%20===0)) ctx.fillText(String(f), xx, Tp+ph+8);
+  }
+  ctx.font='13px system-ui,sans-serif'; ctx.fillText('Fraction number', L+pw/2, H-18);
+  ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.font='12px system-ui,sans-serif';
+  for (k=0;k<=5;k++){ var v=ymax*k/5; ctx.fillText(v.toFixed(ymax<1?2:(ymax<10?1:0)), L-6, Y(v)); }
+  ctx.save(); ctx.translate(14, Tp+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillStyle=getVar('--a280');
+  ctx.font='13px system-ui,sans-serif'; ctx.fillText('A280 (absorbance at 280 nm)', 0, 0); ctx.restore();
+  if (S.assayed){
+    ctx.textAlign='left'; ctx.fillStyle='#1b2631';
+    for (k=0;k<=5;k++){ var u=umax*k/5; ctx.fillText(u>=100?u.toFixed(0):u.toFixed(1), L+pw+6, YU(u)); }
+    ctx.save(); ctx.translate(W-10, Tp+ph/2); ctx.rotate(Math.PI/2); ctx.textAlign='center'; ctx.fillStyle=getVar('--act');
+    ctx.fillText('Enzyme activity (Units/fraction)', 0, 0); ctx.restore();
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(L,Tp,pw,ph); ctx.clip();
+  // salt gradient
+  if (col.type==='IEX'){
+    var smax = col.e;
+    function YS(m){ return Tp + ph - (m/smax)*ph*0.92; }
+    ctx.strokeStyle=getVar('--salt'); ctx.lineWidth=2; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(X(0.5), YS(col.s)); ctx.lineTo(X(SALT_FRONT), YS(col.s)); ctx.lineTo(X(SALT_END+0.5), YS(col.e)); ctx.stroke();
+    ctx.setLineDash([2,4]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X(SALT_FRONT),Tp); ctx.lineTo(X(SALT_FRONT),Tp+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=getVar('--salt'); ctx.font='12px system-ui,sans-serif'; ctx.textBaseline='bottom';
+    ctx.textAlign='left'; ctx.fillText(col.s.toFixed(2)+' M', X(1.5), YS(col.s)-3);
+    ctx.textAlign='right'; ctx.fillText(col.e.toFixed(2)+' M', X(NFRAC)-2, YS(col.e)+16);
+    ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText('gradient emerges (fr. 32)', X(SALT_FRONT)+4, Tp+4);
+  }
+  // pool shading
+  if (S.checked){
+    var a=S.checked.a, b=S.checked.b;
+    ctx.fillStyle='rgba(70,70,70,0.38)'; ctx.beginPath(); ctx.moveTo(X(a-0.5), Y(0));
+    for (var j=0;j<xs.length;j++) if (xs[j]>=a-0.5 && xs[j]<=b+0.5) ctx.lineTo(X(xs[j]), Y(a280[j]));
+    ctx.lineTo(X(b+0.5), Y(0)); ctx.closePath(); ctx.fill();
+  }
+  if (UI.panel==='pool' && !S.ro){
+    ctx.strokeStyle='#333'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+    [S.pool.a-0.5, S.pool.b+0.5].forEach(function(e){ ctx.beginPath(); ctx.moveTo(X(e),Tp); ctx.lineTo(X(e),Tp+ph); ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+  if (UI.panel==='frac'){
+    ctx.fillStyle='rgba(13,107,136,0.18)'; ctx.fillRect(X(UI.frac-0.5), Tp, Math.max(2, X(UI.frac+0.5)-X(UI.frac-0.5)), ph);
+  }
+  // A280
+  ctx.strokeStyle=getVar('--a280'); ctx.lineWidth=2; ctx.beginPath();
+  for (j=0;j<xs.length;j++){ var px=X(xs[j]), py=Y(a280[j]); if (j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); } ctx.stroke();
+  if (S.assayed){
+    ctx.strokeStyle=getVar('--act'); ctx.lineWidth=2; ctx.beginPath();
+    for (j=0;j<xs.length;j++){ px=X(xs[j]); py=YU(act[j]); if (j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); } ctx.stroke();
+  }
+  ctx.restore();
+  // legend
+  var lx=L+8, ly=Tp+(col.type==='IEX'?24:10);
+  ctx.font='12px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+  function leg(color, dash, txt){ ctx.strokeStyle=color; ctx.lineWidth=2; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx+20,ly); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#1b2631'; ctx.fillText(txt, lx+26, ly); ly+=17; }
+  leg(getVar('--a280'), [], 'A280');
+  if (S.assayed) leg(getVar('--act'), [], 'Enzyme activity');
+  if (col.type==='IEX') leg(getVar('--salt'), [7,5], 'Salt (M)');
+  if (S.checked){ ctx.fillStyle='rgba(70,70,70,0.38)'; ctx.fillRect(lx,ly-6,20,12); ctx.fillStyle='#1b2631'; ctx.fillText('Pool: fractions '+S.checked.a+'–'+S.checked.b, lx+26, ly); }
+  cv._map = {L:L, pw:pw, X:X};
+}
+var _cssCache={};
+function getVar(n){ if (!_cssCache[n]) _cssCache[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#000'; return _cssCache[n]; }
+
+// ---------------- Drawing: 2D-PAGE / immunoblot ----------------
+var PH_MIN=3, PH_MAX=10, MR_MAX=150000, MR_MIN=5000;
+function spotsFor(amounts, mix, onlyTarget){
+  var spots=[];
+  mix.forEach(function(p,i){
+    var mg = amounts[i]; if (!(mg>0)) return;
+    if (onlyTarget!=null && i!==onlyTarget) return;
+    var subs = onlyTarget!=null ? [p.subs[0]] : p.subs;
+    subs.forEach(function(s){ spots.push({pI:p.pI, mw:s[1], mass: mg*s[0]*s[1]/p.native}); });
+  });
+  return spots;
+}
+function drawGel(cv, opt){
+  var w0 = cv.parentElement.clientWidth || 600;
+  var g = setupCanvas(cv, Math.round(Math.min(600, Math.max(300, w0*0.72)))), ctx=g.ctx, W=g.w, H=g.h;
+  var small = W<520, L=small?52:66, R=14, Tp=small?62:66, B=16;
+  var pw=W-L-R, ph=H-Tp-B;
+  function X(pH){ return L + (pH-PH_MIN)/(PH_MAX-PH_MIN)*pw; }
+  function Y(mw){ return Tp + (Math.log(MR_MAX)-Math.log(mw))/(Math.log(MR_MAX)-Math.log(MR_MIN))*ph; }
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#1b2631'; ctx.textAlign='center'; ctx.font=(small?'600 13px ':'600 15px ')+'system-ui,sans-serif';
+  ctx.fillText(opt.title, W/2, 18, W-10);
+  ctx.font='12px system-ui,sans-serif'; ctx.fillStyle='#566473';
+  ctx.fillText(opt.sub, W/2, 34, W-10);
+  ctx.fillStyle = opt.blot ? '#f6f3ea' : '#dcdcef'; ctx.fillRect(L,Tp,pw,ph);
+  ctx.strokeStyle='#8f9aa6'; ctx.strokeRect(L,Tp,pw,ph);
+  // pH axis (top)
+  ctx.fillStyle='#1b2631'; ctx.font='12px system-ui,sans-serif'; ctx.textBaseline='bottom';
+  for (var p=PH_MIN; p<=PH_MAX+1e-9; p+=0.5){
+    var xx=X(p), major=Math.abs(p-Math.round(p))<1e-6;
+    ctx.strokeStyle='#5b6876'; ctx.beginPath(); ctx.moveTo(xx,Tp); ctx.lineTo(xx,Tp-(major?6:3)); ctx.stroke();
+    if (major) ctx.fillText(String(Math.round(p)), xx, Tp-7);
+    ctx.strokeStyle= opt.blot?'rgba(0,0,0,0.05)':'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(xx,Tp); ctx.lineTo(xx,Tp+ph); ctx.stroke();
+  }
+  ctx.textAlign='left'; ctx.fillText('pH  (1st dimension: pI) →', L, Tp-22);
+  // Mr axis
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  [150,100,80,60,50,40,30,20,15,10,8,6,5].forEach(function(k){
+    var yy=Y(k*1000); ctx.strokeStyle='#5b6876'; ctx.beginPath(); ctx.moveTo(L-5,yy); ctx.lineTo(L,yy); ctx.stroke();
+    ctx.fillStyle='#1b2631'; ctx.fillText(k+'K', L-7, yy);
+    ctx.strokeStyle= opt.blot?'rgba(0,0,0,0.05)':'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(L+pw,yy); ctx.stroke();
+  });
+  ctx.save(); ctx.translate(12, Tp+ph/2); ctx.rotate(-Math.PI/2); ctx.textAlign='center'; ctx.fillStyle='#1b2631';
+  ctx.fillText('Subunit Mr  (2nd dimension: SDS-PAGE)', 0, 0); ctx.restore();
+  // spots
+  ctx.save(); ctx.beginPath(); ctx.rect(L,Tp,pw,ph); ctx.clip();
+  var maxm=0; opt.spots.forEach(function(s){ if (s.mass>maxm) maxm=s.mass; });
+  var total=0; opt.spots.forEach(function(s){ total+=s.mass; });
+  if (!(total > 0.002)){
+    ctx.fillStyle='#566473'; ctx.textAlign='center'; ctx.font='14px system-ui,sans-serif';
+    ctx.fillText('No protein detected', L+pw/2, Tp+ph/2);
+  } else {
+    var r0 = Math.max(6, Math.min(11, pw/60));
+    opt.spots.forEach(function(s){
+      var rel = s.mass/maxm; if (rel < 0.004) return;
+      var alpha = opt.blot ? 0.95 : Math.min(1, Math.pow(rel,0.5));
+      var r = r0*(0.55+0.45*Math.sqrt(rel));
+      var cx=X(s.pI), cy=Y(s.mw);
+      ctx.save(); ctx.translate(cx,cy); ctx.scale(1.3,0.8);
+      var gr=ctx.createRadialGradient(0,0,0,0,0,r);
+      var rgb = opt.blot ? '58,30,66' : '24,38,150';
+      gr.addColorStop(0,'rgba('+rgb+','+alpha+')'); gr.addColorStop(0.6,'rgba('+rgb+','+(alpha*0.8)+')'); gr.addColorStop(1,'rgba('+rgb+',0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill(); ctx.restore();
+    });
+  }
+  // charge guide
+  if (opt.guide){
+    var gx=X(opt.guide);
+    ctx.strokeStyle='#b03a2e'; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(gx,Tp); ctx.lineTo(gx,Tp+ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#b03a2e'; ctx.font=(small?'11px ':'12px ')+'system-ui,sans-serif'; ctx.textBaseline='bottom';
+    ctx.textAlign='right'; ctx.fillText('← negatively charged at pH '+opt.guide.toFixed(1), gx-5, Tp+ph-6);
+    ctx.textAlign='left'; ctx.fillText('positively charged at pH '+opt.guide.toFixed(1)+' →', gx+5, Tp+ph-6);
+  }
+  ctx.restore();
+}
+
+// ---------------- Drawing: purification table image ----------------
+function drawTableImage(rows, title){
+  var cv=document.createElement('canvas'), W=980, rh=36, H=80+rh*(rows.length+1)+20, dpr=2;
+  cv.width=W*dpr; cv.height=H*dpr; var ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#1b2631'; ctx.font='600 18px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText(title, W/2, 34);
+  var cols=[['Method',300],['Protein weight (mg)',130],['Enzyme (Units)',130],['Yield (%)',110],['Enrich',110],['Cost (h/100U)',140]];
+  var y=56, x=20;
+  ctx.font='600 14px system-ui,sans-serif'; ctx.fillStyle='#eef3f7'; ctx.fillRect(20,y,W-40,rh); ctx.fillStyle='#1b2631';
+  cols.forEach(function(c){ ctx.textAlign='center'; ctx.fillText(c[0], x+c[1]/2, y+23); x+=c[1]; });
+  ctx.font='14px system-ui,sans-serif';
+  rows.forEach(function(r){
+    y+=rh; x=20;
+    var vals=[r.m+(r.d && r.m!=='Initial' ? ' ('+r.d+')':''), fx(r.p,1), fx(r.u,1), fx(r.y,1), fx(r.e,2), r.m==='Initial'?'0':fx(r.c,3)];
+    vals.forEach(function(v,i){ ctx.textAlign = i===0?'left':'right'; ctx.fillText(v, i===0? x+8 : x+cols[i][1]-10, y+23, cols[i][1]-14); x+=cols[i][1]; });
+  });
+  ctx.strokeStyle='#c9d3dc'; x=20;
+  for (var i=0;i<=rows.length+1;i++){ ctx.beginPath(); ctx.moveTo(20,56+i*rh); ctx.lineTo(W-20,56+i*rh); ctx.stroke(); }
+  cols.forEach(function(c){ ctx.beginPath(); ctx.moveTo(x,56); ctx.lineTo(x,56+rh*(rows.length+1)); ctx.stroke(); x+=c[1]; });
+  ctx.beginPath(); ctx.moveTo(x,56); ctx.lineTo(x,56+rh*(rows.length+1)); ctx.stroke();
+  return cv;
+}
+
+// ---------------- Views ----------------
+var app = document.getElementById('app');
+function topbar(){
+  var h='<div class="title">Protein Purification · DYB40124 Lab 1</div>';
+  if (S && UI.screen!=='start'){
+    h+='<div class="chips"><span class="chip">'+esc(mixName())+'</span><span class="chip">Target: '+esc(targetName())+'</span>'+
+       '<span class="chip">Steps recorded: '+(S.rows.length-1)+'</span><span class="chip">Time used: '+S.hours+' h</span></div>';
+  }
+  h+='<div class="btns" style="margin:0">';
+  if (S && UI.screen!=='start') h+='<button class="btn" data-act="openTable">Purification table</button>';
+  h+='<button class="btn" data-act="openRef">Reference</button>';
+  if (S && UI.screen!=='start') h+='<button class="btn" data-act="askNew">New purification</button>';
+  h+='</div>';
+  document.getElementById('topbar').innerHTML=h;
+}
+
+function viewStart(){
+  var h='<div class="card"><h1 style="font-size:1.4rem">Simulation of protein purification by column chromatography</h1>'+T.intro+
+    '<p class="small muted">Two techniques are available: <b>gel filtration</b> and <b>ion exchange chromatography (DEAE-cellulose)</b>. You can use them in either order, as many times as you need.</p>';
+  if (S && S.rows) h+='<div class="btns"><button class="btn primary" data-act="continue">Continue current purification: '+esc(targetName())+' ('+esc(mixName())+', '+(S.rows.length-1)+' step(s))</button></div>';
+  h+='</div><div class="startcards">'+
+    '<div class="card"><h2>Easy3 mixture</h2><p>This mixture contains three proteins. Choose which of the three you want to purify.</p>'+
+    '<div class="bigbtns"><button class="btn" data-act="startEasy" data-t="0">Protein 1</button><button class="btn" data-act="startEasy" data-t="1">Protein 2</button><button class="btn" data-act="startEasy" data-t="2">Protein 3</button></div>'+
+    '<p class="small muted">Your lab report asks you to purify Protein 1 and Protein 2, each by two methods (gel filtration → ion exchange, and ion exchange → gel filtration).</p></div>'+
+    '<div class="card"><h2>Mystery protein</h2><p>A complex mixture of 60 proteins. You design the purification route yourself.</p>'+
+    '<div class="btns"><button class="btn primary" data-act="startRandom">Assign me a random mystery protein</button></div>'+
+    '<label class="lbl" for="mnum">Or enter the number your lecturer gave you (1–60)</label>'+
+    '<div class="stepper"><input id="mnum" type="number" inputmode="numeric" min="1" max="60" placeholder="#"><button class="btn" data-act="startMystery">Start</button></div>'+
+    '<p class="small" id="mnum-msg"></p></div></div>';
+  return h;
+}
+
+function viewBench(){
+  var mix=mixOf(), st=S.rows.length-1;
+  var h='<div class="grid2"><div>';
+  h+='<div class="card"><h2>Current sample</h2>'+
+     '<p>'+esc(mixName())+(st? ' after <b>'+st+'</b> purification step'+(st>1?'s':'') : ' (starting material)')+'. Target: <b>'+esc(targetName())+'</b>.</p>';
+  if (st){ var last=S.rows[S.rows.length-1]; h+='<p class="small">Protein: <b>'+fx(last.p,1)+' mg</b> · Enzyme: <b>'+fx(last.u,1)+' U</b> · Yield '+fx(last.y,1)+'% · Enrich '+fx(last.e,2)+'</p>'; }
+  h+='<h3>Next separation step</h3><div class="btns"><button class="btn primary" data-act="toGF">Gel filtration</button><button class="btn primary" data-act="toIEX">Ion exchange chromatography</button></div>'+
+     '<p class="small muted">Each column takes '+HOURS_COLUMN+' hours.</p></div>';
+  if (st===0 && S.mode==='easy3') h+='<div class="prompt"><h3>From your lab manual</h3><p>As of now, you do not have enough information about the mixture you have chosen. Start by examining the sample using 2D-PAGE.</p></div>';
+  if (st>0) h+='<div class="prompt"><h3>From your lab manual</h3><p>Your material should be pure at the end. You can use 2D electrophoresis to check its purity. How do you know it is pure from the 2D-PAGE?</p></div>';
+  if (st>0){
+    h+='<div class="card"><h2>Completed steps</h2><p class="small muted">Open a step to look again at its elution profile, enzyme activity, the fractions you pooled, and 2D-PAGE or immunoblot of any fraction.</p>';
+    S.steps.forEach(function(s,i){ h+='<div class="btns"><button class="btn" data-act="viewStep" data-i="'+i+'" style="text-align:left">Step '+(i+1)+': '+esc(S.rows[i+1].m)+' — '+esc(colShort(s.col))+', fractions '+s.a+'–'+s.b+'</button></div>'; });
+    h+='</div>';
+  }
+  h+='</div><div>';
+  h+='<div class="card">';
+  if (st>0){
+    h+='<label class="lbl">Sample</label><div class="btns">';
+    for (var k=0;k<=S.steps.length;k++) h+='<button class="btn '+(gelAt()===k?'sel':'')+'" data-act="gelAt" data-v="'+k+'">'+(k===0?'Initial mixture (before)':'After step '+k)+'</button>';
+    h+='</div>';
+  }
+  h+='<div class="btns" role="tablist">'+
+     '<button class="btn '+(UI.gel==='2d'?'sel':'')+'" data-act="gel" data-v="2d">2D-PAGE</button>'+
+     '<button class="btn '+(UI.gel==='blot'?'sel':'')+'" data-act="gel" data-v="blot">Immunoblot</button>'+
+     '<button class="btn" data-act="saveCanvas" data-id="cv-gel">Save image</button></div>'+
+     '<canvas id="cv-gel" aria-label="Gel image of the current sample"></canvas>';
+  if (UI.gel==='2d'){
+    h+='<div class="btns small" style="align-items:center"><span>Charge guide:</span>';
+    [0,6,7,8].forEach(function(v){ h+='<button class="btn '+(UI.guide===v?'sel':'')+'" data-act="guide" data-v="'+v+'">'+(v?'pH '+v.toFixed(1):'Off')+'</button>'; });
+    h+='</div>';
+    h+='<div class="teach">'+T.page2d+T.reading+(S.mode==='easy3' && gelAt()===0 ? T.equal : '')+'</div><div class="teach">'+T.tells+'</div>';
+  } else h+='<div class="teach">'+T.blot+'</div>';
+  h+='</div>'+estimatesCard()+'</div></div>';
+  return h;
+}
+function estimatesCard(){
+  var rows = S.mode==='easy3' ? S.est.easy3.map(function(e,i){ return {key:'e'+i, label:'Protein '+(i+1), e:e}; })
+                              : [{key:'m', label:'#'+(S.target+1), e:S.est.mystery}];
+  var h='<div class="card est"><h2>My estimates from 2D-PAGE</h2><p class="small muted">Record your own estimates here and in your lab report. They are shown on the gel filtration and ion exchange screens to help you decide.</p>'+
+    '<div class="tablewrap"><table class="data"><thead><tr><th>Protein</th><th>pI</th><th>Subunit MW (kDa)</th><th>Charge at pH 7.0</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr><td>'+esc(r.label)+'</td>'+
+      '<td><input type="number" step="0.1" inputmode="decimal" data-est="'+r.key+'" data-f="pI" value="'+esc(r.e.pI||'')+'" aria-label="pI estimate '+esc(r.label)+'"></td>'+
+      '<td><input type="number" step="1" inputmode="decimal" data-est="'+r.key+'" data-f="mw" value="'+esc(r.e.mw||'')+'" aria-label="subunit MW estimate '+esc(r.label)+'"></td>'+
+      '<td><select data-est="'+r.key+'" data-f="ch" aria-label="charge '+esc(r.label)+'"><option value=""></option>'+
+      ['Negatively charged','Positively charged'].map(function(o){ return '<option'+(r.e.ch===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  if (S.mode==='easy3') h+='<p class="small muted">Use the immunoblot to find which spot is your target. Start a new purification with a different target protein to identify the others.</p>';
+  return h+'</div>';
+}
+
+function viewGF(){
+  var ests = estList().filter(function(e){ return e.mw; });
+  function pct(m){ return Math.max(0, Math.min(100, (Math.log10(m)-3)/3*100)); }
+  var h='<div class="grid2"><div><div class="card"><h2>Gel filtration</h2><div class="teach">'+T.gf+'</div>'+
+    '<details class="more" open><summary>What is the fractionation range?</summary><div>'+T.gfRange+'</div></details>'+
+    '<details class="more"><summary>Native MW and subunit MW</summary><div>'+T.native+'</div></details></div></div>';
+  h+='<div><div class="card"><h2>Choose a medium</h2><p class="small muted">Bars show each medium\'s fractionation range (MW, log scale). '+
+     (ests.length ? 'Red dashed lines show <b>your subunit MW estimates</b> from 2D-PAGE.' : 'Enter your 2D-PAGE estimates on the sample screen to see them here.')+'</p>';
+  var lastSup='';
+  MEDIA.forEach(function(m){
+    if (m.sup!==lastSup){ h+='<div class="media-group">'+m.sup+'</div>'; lastSup=m.sup; }
+    h+='<button class="mrow '+(UI.draftGF===m.key?'sel':'')+'" data-act="pickGF" data-k="'+m.key+'" aria-pressed="'+(UI.draftGF===m.key)+'">'+
+       '<span class="nm">'+esc(m.name)+'<small>'+(m.inc/1000)+'K – '+(m.ex/1000)+'K</small></span><span class="track">'+
+       '<span class="band" style="left:'+pct(m.inc)+'%;width:'+(pct(m.ex)-pct(m.inc))+'%"></span>';
+    ests.forEach(function(e){ h+='<span class="estline" style="left:'+pct(e.mw)+'%"></span>'; });
+    h+='</span></button>';
+  });
+  h+='<div class="axisrow"><span></span><div class="axis">';
+  [[1000,'1K'],[10000,'10K'],[100000,'100K'],[1000000,'1M']].forEach(function(a){ h+='<span style="left:'+pct(a[0])+'%">'+a[1]+'</span>'; });
+  ests.forEach(function(e){ h+='<b style="left:'+pct(e.mw)+'%">'+esc(e.label)+'</b>'; });
+  h+='</div></div>';
+  var m = UI.draftGF ? mediumByKey(UI.draftGF) : null;
+  if (m) h+='<p><b>'+esc(m.name)+'</b> — '+esc(m.bead)+'. Fractionation range '+m.inc.toLocaleString()+' – '+m.ex.toLocaleString()+'. Native MW above '+(m.ex/1000)+'K come off together near fraction 25; below '+(m.inc/1000)+'K together near fraction 110.</p>';
+  h+='<div class="btns"><button class="btn primary" data-act="runGF" '+(m?'':'disabled')+'>Run gel filtration ('+HOURS_COLUMN+' h)</button><button class="btn" data-act="toBench">Back</button></div></div></div></div>';
+  return h;
+}
+
+function phDiagram(){
+  var W=480, L=24, R=456, ests=estList().filter(function(e){ return e.pI!=null; });
+  function X(p){ return L+(p-3)/7*(R-L); }
+  var s='<svg class="diag" viewBox="0 -8 480 112" role="img" aria-label="pH scale showing the buffer pH and your pI estimates">';
+  if (UI.draftPH){
+    s+='<rect x="'+L+'" y="14" width="'+(X(UI.draftPH)-L)+'" height="54" fill="rgba(31,95,191,0.12)"/>';
+    s+='<rect x="'+X(UI.draftPH)+'" y="14" width="'+(R-X(UI.draftPH))+'" height="54" fill="rgba(207,47,43,0.09)"/>';
+  }
+  s+='<line x1="'+L+'" y1="68" x2="'+R+'" y2="68" stroke="#5b6876"/>';
+  for (var p=3;p<=10;p++) s+='<line x1="'+X(p)+'" y1="68" x2="'+X(p)+'" y2="74" stroke="#5b6876"/><text x="'+X(p)+'" y="88" font-size="13" text-anchor="middle" fill="#1b2631">'+p+'</text>';
+  s+='<text x="'+R+'" y="102" font-size="12" text-anchor="end" fill="#566473">pH / pI</text>';
+  if (UI.draftPH) s+='<line x1="'+X(UI.draftPH)+'" y1="8" x2="'+X(UI.draftPH)+'" y2="70" stroke="#0d6b88" stroke-width="3"/><text x="'+X(UI.draftPH)+'" y="10" font-size="12" text-anchor="middle" fill="#0d6b88" font-weight="700" dy="-1">buffer pH '+UI.draftPH.toFixed(1)+'</text>';
+  ests.forEach(function(e,i){ var x=X(Math.max(3,Math.min(10,e.pI))), y=30+ (i%3)*13;
+    s+='<path d="M'+(x-5)+' '+(y-6)+' L'+(x+5)+' '+(y-6)+' L'+x+' '+(y+2)+' Z" fill="#c0392b"/><text x="'+(x+7)+'" y="'+(y)+'" font-size="12" fill="#c0392b">'+esc(e.label)+'</text>'; });
+  return s+'</svg>';
+}
+function gradientDiagram(){
+  var L=30,R=470,Tp=14,Bt=70, s=UI.draftS, e=UI.draftE, top=Math.max(e, s, 0.05);
+  function X(f){ return L+f/125*(R-L); } function Y(m){ return Bt-(m/top)*(Bt-Tp); }
+  var o='<svg class="diag" viewBox="0 0 480 100" role="img" aria-label="Shape of the salt gradient across the fractions">';
+  o+='<line x1="'+L+'" y1="'+Bt+'" x2="'+R+'" y2="'+Bt+'" stroke="#5b6876"/>';
+  [0,20,40,60,80,100,120].forEach(function(f){ o+='<text x="'+X(f)+'" y="'+(Bt+16)+'" font-size="12" text-anchor="middle" fill="#1b2631">'+f+'</text>'; });
+  o+='<text x="'+R+'" y="98" font-size="12" text-anchor="end" fill="#566473">fraction</text>';
+  o+='<polyline fill="none" stroke="#ad2f97" stroke-width="2.5" stroke-dasharray="7 5" points="'+X(0)+','+Y(s)+' '+X(32)+','+Y(s)+' '+X(125)+','+Y(e)+'"/>';
+  o+='<line x1="'+X(32)+'" y1="'+Tp+'" x2="'+X(32)+'" y2="'+Bt+'" stroke="#ad2f97" stroke-dasharray="2 4"/>';
+  o+='<text x="'+(X(2))+'" y="'+(Y(s)-5)+'" font-size="12" fill="#ad2f97">'+s.toFixed(2)+' M</text>';
+  o+='<text x="'+(X(124))+'" y="'+(Y(e)+15)+'" font-size="12" text-anchor="end" fill="#ad2f97">'+e.toFixed(2)+' M</text>';
+  o+='<text x="'+(X(33))+'" y="'+(Tp+10)+'" font-size="11" fill="#ad2f97">emerges at 32</text>';
+  return o+'</svg>';
+}
+function viewIEX(){
+  var ok = UI.draftPH && UI.draftE > UI.draftS;
+  var h='<div class="grid-even"><div class="card"><h2>Ion exchange chromatography</h2><div class="teach">'+T.deae+'</div>'+
+    '<div class="prompt"><h3>Think</h3><p>DEAE-cellulose is positively charged. Which protein will bind to it?</p></div></div>';
+  h+='<div class="card"><h2>1 · Set the pH of the buffer</h2><div class="btns">';
+  [6,7,8].forEach(function(v){ h+='<button class="btn '+(UI.draftPH===v?'sel':'')+'" data-act="pickPH" data-v="'+v+'" style="min-width:90px">pH '+v.toFixed(1)+'</button>'; });
+  h+='</div>'+phDiagram()+
+    '<p class="small"><span class="legend-inline" style="background:rgba(31,95,191,.35);height:10px"></span>pI below buffer pH → net negative charge &nbsp; <span class="legend-inline" style="background:rgba(207,47,43,.3);height:10px"></span>pI above buffer pH → net positive charge &nbsp; <span style="color:#c0392b">▼</span> your pI estimates</p>'+
+    '<div class="teach">'+T.ph+'</div></div>';
+  h+='<div class="card"><h2>2 · Set the salt gradient</h2>'+
+    '<label class="lbl">Start of the gradient (molar)</label><div class="stepper"><button class="btn" data-act="salt" data-w="s" data-d="-0.05" aria-label="decrease start">−</button><input type="number" step="0.05" min="0" max="2" inputmode="decimal" data-salt="s" value="'+UI.draftS.toFixed(2)+'"><button class="btn" data-act="salt" data-w="s" data-d="0.05" aria-label="increase start">+</button></div>'+
+    '<label class="lbl">End of the gradient (molar)</label><div class="stepper"><button class="btn" data-act="salt" data-w="e" data-d="-0.05" aria-label="decrease end">−</button><input type="number" step="0.05" min="0" max="2" inputmode="decimal" data-salt="e" value="'+UI.draftE.toFixed(2)+'"><button class="btn" data-act="salt" data-w="e" data-d="0.05" aria-label="increase end">+</button></div>'+
+    '<div id="grad-diag">'+gradientDiagram()+'</div>'+
+    (UI.draftE>UI.draftS ? '' : '<p class="note-warn">The end of the gradient must be higher than the start.</p>')+
+    '<div class="teach">'+T.salt+'</div></div>';
+  h+='<div class="card"><h2>3 · Run the column</h2><p>DEAE-cellulose · '+(UI.draftPH?'pH '+UI.draftPH.toFixed(1):'<span class="note-warn">choose a buffer pH</span>')+' · salt '+UI.draftS.toFixed(2)+' → '+UI.draftE.toFixed(2)+' M</p>'+
+    '<div class="btns"><button class="btn primary" data-act="runIEX" '+(ok?'':'disabled')+'>Run ion exchange ('+HOURS_COLUMN+' h)</button><button class="btn" data-act="toBench">Back</button></div></div></div>';
+  return h;
+}
+
+function viewRun(){
+  var RC=runCtx(), col=RC.col, mix=mixOf(), h='';
+  if (RC.ro){
+    h+='<div class="card" style="border-color:var(--accent)"><h2>Reviewing step '+RC.step+' (completed)</h2><p>'+esc(S.rows[RC.step].m)+' — '+esc(colShort(col))+'. You pooled fractions <b>'+RC.checked.a+'–'+RC.checked.b+'</b> (shaded grey). '+
+       (RC.assayed?'':'<span class="note-warn">Enzyme activity was not assayed in this step.</span> ')+'This is a record only: the other fractions were discarded.</p>'+
+       '<div class="btns"><button class="btn primary" data-act="backBench">Back to current sample</button></div></div>';
+  }
+  h+='<div class="card"><canvas id="cv-elu" class="interactive" aria-label="Elution profile"></canvas><div class="btns">';
+  if (!RC.ro) h+='<button class="btn '+(RC.assayed?'':'primary')+'" data-act="assay" '+(RC.assayed?'disabled':'')+'>'+(RC.assayed?'Enzyme activity assayed':'Assay enzyme activity ('+HOURS_ASSAY+' h)')+'</button>';
+  h+='<button class="btn '+(UI.panel==='pool'?'sel':'')+'" data-act="panel" data-v="pool">'+(RC.ro?'Pooled fractions':'Pool fractions')+'</button>'+
+    '<button class="btn '+(UI.panel==='frac'?'sel':'')+'" data-act="panel" data-v="frac">Examine a fraction (2D-PAGE / immunoblot)</button>'+
+    '<button class="btn" data-act="saveCanvas" data-id="cv-elu">Save image</button>';
+  if (!RC.ro) h+='<button class="btn danger" data-act="askAbandon">Abandon this step and continue</button>';
+  h+='</div>'+(RC.assayed?'<div class="teach small">'+T.redblue+'</div>':'')+'</div>';
+  h+='<div class="grid-even"><div>';
+  if (UI.panel==='pool') h+=poolPanel();
+  else if (UI.panel==='frac') h+=fracPanel();
+  else if (!RC.ro) h+='<div class="card"><h2>What next?</h2><p>Assay the enzyme activity to find your enzyme, examine fractions by 2D-PAGE or immunoblot, then pool the fractions you want to keep.</p><div class="teach">'+T.assay+'</div></div>';
+  else h+='<div class="card"><h2>Look again</h2><p>Use <b>Pooled fractions</b> to see what you kept, or <b>Examine a fraction</b> to see which proteins were in each peak.</p></div>';
+  h+='</div><div><div class="card">';
+  if (col.type==='GF'){
+    var m=mediumByKey(col.medium);
+    h+='<h2>Reading this elution profile</h2><div class="teach"><p>The software has simulated passing the sample down a column packed with <b>'+esc(m.name)+'</b> (fractionation range '+(m.inc/1000)+'K – '+(m.ex/1000)+'K). It collected fractions and measured the absorbance of each at 280 nm.</p>'+
+       '<p><b>Smaller fraction number → eluted first; bigger fraction number → eluted later.</b> Native MW above '+(m.ex/1000)+'K would come off together near fraction 25; native MW below '+(m.inc/1000)+'K together near fraction 110.</p></div>'+
+       '<div class="prompt"><h3>From your lab manual</h3><ul><li>What does the absorbance at 280 nm represent?</li><li>How many peaks are there? Are they the same size?</li><li>Compare it with the subunit MW you have recorded.</li><li>Examine the material in each peak by 2D-PAGE. Which proteins are in each peak? Can you explain this result?</li></ul></div>';
+  } else {
+    h+='<h2>Reading this elution profile</h2><div class="teach"><p>DEAE-cellulose, buffer pH <b>'+col.pH.toFixed(1)+'</b>, salt gradient <b>'+col.s.toFixed(2)+' → '+col.e.toFixed(2)+' M</b>.</p>'+
+       '<p>The salt gradient starts to emerge from the column at <b>fraction 32</b>. Anything present in the earlier fractions represents material that did not bind to the column and got washed straight through.</p>'+
+       '<p>Protein that is still bound when the gradient ends is never eluted and does not appear on this profile.</p></div>'+
+       '<div class="prompt"><h3>From your lab manual</h3><ul><li>How many peaks are there? Which protein is in which peak?</li><li>Is this what you would have expected?</li><li>Repeat at pH 8.0 and 6.0, adjusting the salt gradient so that all proteins are eluted. How do the results differ? Can you explain the difference?</li></ul></div>';
+  }
+  h+='<details class="more"><summary>About "Abandon this step and continue"</summary><div>'+T.abandon+'</div></details></div></div></div>';
+  return h;
+}
+function stepper(name, val, min, max){
+  return '<div class="stepper"><button class="btn" data-act="poolStep" data-w="'+name+'" data-d="-5" aria-label="minus 5">−5</button><button class="btn" data-act="poolStep" data-w="'+name+'" data-d="-1" aria-label="minus 1">−1</button>'+
+    '<input type="number" inputmode="numeric" min="'+min+'" max="'+max+'" data-pool="'+name+'" value="'+val+'" aria-label="'+name+'">'+
+    '<button class="btn" data-act="poolStep" data-w="'+name+'" data-d="1" aria-label="plus 1">+1</button><button class="btn" data-act="poolStep" data-w="'+name+'" data-d="5" aria-label="plus 5">+5</button></div>';
+}
+function poolPanel(){
+  var RC=runCtx();
+  if (RC.ro){
+    var pk=columnPeaks(mixOf(), RC.amounts, RC.col), pa=poolAmounts(RC.amounts, pk, RC.checked.a, RC.checked.b), n=RC.checked.b-RC.checked.a+1;
+    var o='<div class="card"><h2>Pooled fractions</h2><p>Fractions <b>'+RC.checked.a+'–'+RC.checked.b+'</b> ('+n+' fractions, '+(n*FRAC_VOL)+' mL).';
+    if (RC.assayed) o+=' Enzyme activity in pool: <b>'+fx(pa[S.target]*mixOf()[S.target].sa,1)+' U</b>.';
+    return o+'</p>'+subGelToggle()+'<canvas id="cv-sub" aria-label="Gel of pooled fractions"></canvas></div>';
+  }
+  var c=S.checked, same = c && c.a===S.pool.a && c.b===S.pool.b;
+  var h='<div class="card"><h2>Pool fractions</h2><div class="teach">'+T.pool+'</div>'+
+    '<label class="lbl">Start of the pool (first fraction)</label>'+stepper('a', S.pool.a, 1, NFRAC)+
+    '<label class="lbl">End of the pool (last fraction)</label>'+stepper('b', S.pool.b, 1, NFRAC)+
+    '<p class="small muted">On the graph you can also drag left or right to move the nearest edge of the pool.</p>';
+  if (!S.assayed) h+='<p class="note-warn small">You have not assayed enzyme activity yet. How will you know which fractions contain your enzyme?</p>';
+  if (same){
+    var peaks=columnPeaks(mixOf(), S.amounts, S.col);
+    var n=c.b-c.a+1;
+    h+='<p>Pool checked: fractions <b>'+c.a+'–'+c.b+'</b> ('+n+' fractions, '+(n*FRAC_VOL)+' mL).';
+    if (S.assayed){ var pa=poolAmounts(S.amounts, peaks, c.a, c.b); h+=' Enzyme activity in pool: <b>'+fx(pa[S.target]*mixOf()[S.target].sa,1)+' U</b>.'; }
+    h+='</p><div class="btns"><button class="btn" data-act="poolGel">2D-PAGE / immunoblot of this pool</button></div>';
+    if (UI.subGel==='pool') h+=subGelToggle()+'<canvas id="cv-sub" aria-label="Gel of checked pool"></canvas>';
+  }
+  h+='<div class="btns"><button class="btn" data-act="check" '+(S.pool.b>=S.pool.a?'':'disabled')+'>Check</button>'+
+     '<button class="btn primary" data-act="doPool" '+(same?'':'disabled')+'>OK – pool these fractions</button></div>';
+  if (S.pool.b<S.pool.a) h+='<p class="note-warn">The end of the pool must not be before the start.</p>';
+  else if (!same) h+='<p class="small muted">Press Check to see the pool before you press OK.</p>';
+  return h+'</div>';
+}
+function fracPanel(){
+  return '<div class="card"><h2>Examine a fraction</h2><p>Choose a fraction (or tap the graph), then look at which proteins it contains. The immunoblot shows whether your target protein is there.</p>'+
+    stepper('f', UI.frac, 1, NFRAC)+subGelToggle()+'<canvas id="cv-sub" aria-label="Gel of selected fraction"></canvas></div>';
+}
+
+// ---------------- Drawers / modals ----------------
+function tableHTML(rows){
+  var h='<div class="tablewrap"><table class="data"><thead><tr><th>Method</th><th>Protein weight (mg)</th><th>Enzyme (Units)</th><th>Yield (%)</th><th>Enrich</th><th>Cost (h/100U)</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr><td><b>'+esc(r.m)+'</b>'+(r.m!=='Initial'?'<br><span class="small muted">'+esc(r.d)+'</span>':'')+'</td><td>'+fx(r.p,1)+'</td><td>'+fx(r.u,1)+'</td><td>'+fx(r.y,1)+'</td><td>'+fx(r.e,2)+'</td><td>'+(r.m==='Initial'?'0':fx(r.c,3))+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+function tableTitle(st){ st=st||S; return 'Purification of '+targetName(st).replace('Protein','protein').replace('Mystery','mystery')+' from '+mixName(st).replace(' mixture',' mixture'); }
+function drawerTable(){
+  var h='<div class="dh"><h2 style="margin:0">Purification table</h2><button class="btn" data-act="close">Close</button></div>'+
+    '<h3>'+esc(tableTitle())+'</h3>'+tableHTML(S.rows)+
+    '<p class="small">Time used so far (including abandoned runs and assays): <b>'+S.hours+' h</b></p>'+
+    '<div class="btns"><button class="btn" data-act="saveTable">Save table as image</button><button class="btn" data-act="saveCSV">Download CSV</button></div>'+
+    '<div class="teach">'+T.table+'</div>';
+  if (S.archive.length){
+    h+='<h2 style="margin-top:20px">Previous purifications</h2><p class="small muted">Compare the order of steps (e.g. gel filtration → ion exchange versus ion exchange → gel filtration).</p>';
+    S.archive.slice().reverse().forEach(function(a){ h+='<h3>'+esc(a.title)+'</h3><p class="small muted">'+esc(a.route)+'</p>'+tableHTML(a.rows); });
+  }
+  return h;
+}
+function drawerRef(){
+  var media='<div class="tablewrap"><table class="data"><thead><tr><th>Matrix name</th><th>Supplier</th><th>Bead type</th><th>Fractionation range (MW)</th></tr></thead><tbody>'+
+    MEDIA.map(function(m){ return '<tr><td>'+esc(m.name)+'</td><td style="text-align:left">'+esc(m.sup)+'</td><td style="text-align:left">'+esc(m.bead)+'</td><td>'+m.inc.toLocaleString()+' – '+m.ex.toLocaleString()+'</td></tr>'; }).join('')+'</tbody></table></div>';
+  return '<div class="dh"><h2 style="margin:0">Reference</h2><button class="btn" data-act="close">Close</button></div><div class="ref">'+
+  '<h3>Lab 1 Part A – procedure</h3>'+
+  '<p><b>Protein 1 (Easy3 mixture)</b></p><ol class="small"><li>Examine the mixture by 2D-PAGE. Estimate the pI and subunit MW of each protein.</li>'+
+  '<li>Separate by charge first: ion exchange on DEAE-cellulose, buffer pH 7.0, salt gradient 0.0 → 0.5 M. Assay enzyme activity and pool the active fractions (class example: fractions 10–30).</li>'+
+  '<li>Then separate by size: gel filtration on Sephadex G-100. Assay and pool (class example: fractions 50–65). Record the purification table.</li>'+
+  '<li>Repeat with gel filtration first, then ion exchange. Compare the two tables.</li></ol>'+
+  '<p><b>Protein 2 (Easy3 mixture)</b></p><ol class="small"><li>2D-PAGE as above.</li>'+
+  '<li>Gel filtration on Sephadex G-100. How many peaks? Examine each peak by 2D-PAGE. Then <i>Abandon this step and continue</i> and try media from the other two suppliers.</li>'+
+  '<li>Ion exchange (DEAE-cellulose, pH 7.0, 0.0 → 0.5 M). Abandon and repeat at pH 8.0 and 6.0, adjusting the salt gradient so that all three proteins are eluted.</li>'+
+  '<li>Sequential purification: gel filtration on Sephadex G-100, assay, pool the second peak (fractions 65–80). Gel filtration removes the protein with the larger <b>native</b> MW (protein 1), leaving proteins 2 and 3 to be separated by ion exchange.</li>'+
+  '<li>Ion exchange (DEAE-cellulose, pH 7.0, 0.0 → 0.5 M), assay, pool the fractions containing the enzyme. Check purity by 2D-PAGE.</li>'+
+  '<li>Repeat in the reverse order and compare.</li></ol>'+
+  '<p><b>Mystery protein</b>: you are given a mystery protein from the complex mixture and design your own purification route. Record every step.</p>'+
+  '<h3>2D-PAGE and immunoblot</h3>'+T.page2d+T.reading+T.blot+
+  '<h3>Isoelectric point and net charge</h3><p>The isoelectric point (pI) of a protein is the pH at which it carries no net charge. At pH values less than the pI, a protein carries an increasing net positive charge; at pH values greater than the pI, an increasing net negative charge.</p>'+T.ph.replace('<h3>Buffer pH, pI and net charge</h3>','')+
+  '<h3>Ion exchange chromatography</h3>'+T.deae.replace('<h3>DEAE-cellulose</h3>','')+T.salt.replace('<h3>Salt gradient</h3>','')+
+  '<h3>Gel filtration</h3>'+T.gf.replace('<h3>Choosing a gel filtration medium</h3>','')+T.gfRange+media+
+  '<h3>Native MW and subunit MW</h3>'+T.native+
+  '<h3>Elution profile, assay and pooling</h3><p>Each column collects '+NFRAC+' fractions of '+FRAC_VOL+' mL. The blue trace is the absorbance of each fraction at 280 nm; the red trace (after assay) is the enzyme activity in units per fraction.</p>'+T.pool+T.abandon+
+  '<h3>Purification table</h3>'+T.table+'</div>';
+}
+function renderOverlays(){
+  var d=document.getElementById('drawer'), m=document.getElementById('modal');
+  if (UI.drawer){
+    d.innerHTML='<div class="drawer-bg" data-act="close"></div><div class="drawer" role="dialog" aria-modal="true">'+(UI.drawer==='table'?drawerTable():drawerRef())+'</div>';
+  } else d.innerHTML='';
+  if (UI.modal){ m.innerHTML='<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true">'+UI.modal+'</div></div>'; }
+  else m.innerHTML='';
+}
+
+// ---------------- Render ----------------
+function render(){
+  topbar();
+  var v = UI.screen;
+  if (!S && v!=='start') v = UI.screen = 'start';
+  if (v!=='run') UI.view = null;
+  if (v==='run' && !S.col && UI.view==null) v = UI.screen = 'bench';
+  app.innerHTML = v==='start'?viewStart(): v==='bench'?viewBench(): v==='gf'?viewGF(): v==='iex'?viewIEX(): viewRun();
+  renderOverlays();
+  drawAll();
+}
+function drawAll(){
+  var cv;
+  if ((cv=document.getElementById('cv-elu'))) drawElution(cv);
+  if ((cv=document.getElementById('cv-gel'))) drawSampleGel(cv);
+  if ((cv=document.getElementById('cv-sub'))) drawSubGel(cv);
+}
+function gelAt(){ var n=S.steps.length; return (UI.gelAt==null || UI.gelAt>n) ? n : UI.gelAt; }
+function sampleLabel(){ var k=gelAt(); return k ? 'sample after step '+k : 'initial mixture'; }
+function drawSampleGel(cv){
+  var mix=mixOf(), amts=amountsAt(gelAt());
+  if (UI.gel==='blot') drawGel(cv, {blot:true, title:'Immunoblot (anti-'+targetName()+') of '+sampleLabel(), sub:mixName()+' · target: '+targetName(), spots:spotsFor(amts, mix, S.target)});
+  else drawGel(cv, {blot:false, title:'2D-PAGE of '+sampleLabel(), sub:mixName()+' · target: '+targetName(), spots:spotsFor(amts, mix, null), guide:UI.guide||0});
+}
+function drawSubGel(cv){
+  var S = runCtx();
+  var mix=mixOf(), peaks=columnPeaks(mix, S.amounts, S.col), amts, what;
+  if (UI.panel==='frac'){ amts=fractionAmounts(S.amounts, peaks, UI.frac); what='fraction '+UI.frac; }
+  else { amts=poolAmounts(S.amounts, peaks, S.checked.a, S.checked.b); what=(S.ro?'pooled':'checked pool')+' (fractions '+S.checked.a+'–'+S.checked.b+')'; }
+  if (UI.subBlot) drawGel(cv, {blot:true, title:'Immunoblot (anti-'+targetName()+') of '+what, sub:colShort(S.col)+' · step '+S.step, spots:spotsFor(amts, mix, S.target)});
+  else drawGel(cv, {blot:false, title:'2D-PAGE of '+what, sub:colShort(S.col)+' · step '+S.step, spots:spotsFor(amts, mix, null)});
+}
+function subGelToggle(){
+  return '<div class="btns"><button class="btn '+(UI.subBlot?'':'sel')+'" data-act="subBlot" data-v="0">2D-PAGE</button><button class="btn '+(UI.subBlot?'sel':'')+'" data-act="subBlot" data-v="1">Immunoblot</button>'+
+    '<button class="btn" data-act="saveCanvas" data-id="cv-sub">Save image</button></div>';
+}
+
+// ---------------- Actions ----------------
+function archiveCurrent(){
+  if (!S || S.rows.length<2) return;
+  S.archive.push({title:tableTitle(), route:S.rows.slice(1).map(function(r){return r.m;}).join(' → '), rows:S.rows});
+  if (S.archive.length>8) S.archive.shift();
+}
+function startRun(mode, t){
+  var keep = S ? {archive:S.archive, est:S.est, done:S.done, mode:S.mode, target:S.target} : null;
+  if (S) archiveCurrent();
+  S = newRun(mode, t, keep);
+  UI.screen='bench'; UI.gel='2d'; UI.guide=0; UI.panel=null; UI.subGel=null; UI.view=null; UI.gelAt=null; UI.draftGF=null; UI.draftPH=null; UI.draftS=0; UI.draftE=0.5;
+  save(); render(); window.scrollTo(0,0);
+}
+function modal(html){ UI.modal=html; renderOverlays(); }
+function runColumn(col){
+  S.col=col; S.assayed=false; S.checked=null; S.pool={a:1,b:NFRAC}; S.hours+=HOURS_COLUMN;
+  UI.screen='run'; UI.panel=null; UI.subGel=null; UI.frac=50;
+  save(); render(); window.scrollTo(0,0);
+}
+function doPool(){
+  var c=S.checked, mix=mixOf(), peaks=columnPeaks(mix, S.amounts, S.col);
+  var amts=poolAmounts(S.amounts, peaks, c.a, c.b);
+  var method = S.col.type==='GF' ? 'Gel filtration' : 'Ion exchange';
+  var detail = colShort(S.col)+'; fractions '+c.a+'–'+c.b;
+  var row = makeRow(method, detail, amts, mix, S.target, initRow(), S.hours);
+  S.steps.push({col:S.col, before:S.amounts.slice(), a:c.a, b:c.b, assayed:S.assayed});
+  S.amounts=amts; S.rows.push(row); S.col=null; S.assayed=false; S.checked=null;
+  UI.screen='bench'; UI.panel=null; UI.subGel=null; UI.gel='2d'; UI.gelAt=null; UI.view=null;
+  if (S.rows.length>=3 && !S.done){ S.done=true; LMS.complete(); }
+  save(); render(); window.scrollTo(0,0);
+  var lost = row.u < initRow().u*0.001;
+  var h='<h2>Step '+(S.rows.length-1)+': '+esc(method)+'</h2><p class="small muted">'+esc(detail)+'</p>'+
+    '<div class="tablewrap"><table class="data"><tbody>'+
+    '<tr><td>Total protein</td><td>'+fx(row.p,1)+' mg</td></tr><tr><td>Total enzyme</td><td>'+fx(row.u,1)+' Units</td></tr>'+
+    '<tr><td>Yield</td><td>'+fx(row.y,1)+' %</td></tr><tr><td>Enrichment</td><td>'+fx(row.e,2)+'</td></tr><tr><td>Cost</td><td>'+fx(row.c,3)+' h/100U</td></tr></tbody></table></div>';
+  if (lost) h+='<p class="note-warn">You have lost the enzyme! Almost none of your target protein was in the pooled fractions. Start a new purification and think about which fractions contained the enzyme activity.</p>';
+  else h+='<p>Record this step in your lab report. Check the sample by 2D-PAGE before choosing the next step.</p>';
+  h+='<div class="btns"><button class="btn primary" data-act="closeModal">Continue</button><button class="btn" data-act="openTable">Purification table</button>'+(lost?'<button class="btn" data-act="askNew">New purification</button>':'')+'</div>';
+  modal(h);
+}
+function savePNG(cv, name){
+  var url; try{ url=cv.toDataURL('image/png'); }catch(e){ return; }
+  modal('<h2>Save image</h2><p class="small">Use the download button, or press and hold (right-click) the image to copy or save it, then paste it into your lab report.</p>'+
+    '<img src="'+url+'" alt="'+esc(name)+'"><div class="btns"><a class="btn primary" href="'+url+'" download="'+esc(name)+'.png">Download PNG</a><button class="btn" data-act="closeModal">Close</button></div>');
+}
+function fileSafe(s){ return s.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,''); }
+function clampPool(v){ v=Math.round(v); return Math.max(1, Math.min(NFRAC, isFinite(v)?v:1)); }
+
+var actions = {
+  startEasy: function(el){ startRun('easy3', +el.dataset.t); },
+  startRandom: function(){ var n=RANDOM_POOL[Math.floor(Math.random()*RANDOM_POOL.length)]; startRun('mystery', n-1);
+    modal('<h2>Your mystery protein is #'+n+'</h2><p>Write this number in your lab report. Start by examining the complex mixture by 2D-PAGE and an immunoblot to locate your protein.</p><div class="btns"><button class="btn primary" data-act="closeModal">OK</button></div>'); },
+  startMystery: function(){ var v=parseInt(document.getElementById('mnum').value,10);
+    if (!(v>=1 && v<=60)){ document.getElementById('mnum-msg').innerHTML='<span class="note-warn">Enter a whole number from 1 to 60.</span>'; return; }
+    startRun('mystery', v-1); },
+  'continue': function(){ UI.screen = S.col ? 'run' : 'bench'; render(); },
+  askNew: function(){ modal('<h2>Start a new purification?</h2><p>Your current purification table will be kept under <b>Previous purifications</b> so you can compare methods. Your 2D-PAGE estimates are kept.</p><div class="btns"><button class="btn primary" data-act="goStart">Yes, choose a new purification</button><button class="btn" data-act="closeModal">Cancel</button></div>'); },
+  goStart: function(){ UI.modal=null; UI.drawer=null; UI.screen='start'; render(); },
+  openTable: function(){ UI.modal=null; UI.drawer='table'; renderOverlays(); },
+  openRef: function(){ UI.drawer='ref'; renderOverlays(); },
+  close: function(){ UI.drawer=null; renderOverlays(); },
+  closeModal: function(){ UI.modal=null; renderOverlays(); },
+  gel: function(el){ UI.gel=el.dataset.v; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  gelAt: function(el){ UI.gelAt=+el.dataset.v; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  subBlot: function(el){ UI.subBlot = el.dataset.v==='1'; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  viewStep: function(el){ UI.view=+el.dataset.i; UI.screen='run'; UI.panel='pool'; UI.subGel=null; UI.frac=50; render(); window.scrollTo(0,0); },
+  backBench: function(){ UI.view=null; UI.screen='bench'; UI.panel=null; render(); window.scrollTo(0,0); },
+  guide: function(el){ UI.guide=+el.dataset.v; render(); },
+  toGF: function(){ UI.screen='gf'; render(); window.scrollTo(0,0); },
+  toIEX: function(){ UI.screen='iex'; render(); window.scrollTo(0,0); },
+  toBench: function(){ UI.screen='bench'; render(); },
+  pickGF: function(el){ UI.draftGF=el.dataset.k; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  runGF: function(){ if (UI.draftGF) runColumn({type:'GF', medium:UI.draftGF}); },
+  pickPH: function(el){ UI.draftPH=+el.dataset.v; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  salt: function(el){ var w=el.dataset.w, v=(w==='s'?UI.draftS:UI.draftE)+parseFloat(el.dataset.d); v=Math.max(0,Math.min(2,Math.round(v*100)/100));
+    if (w==='s') UI.draftS=v; else UI.draftE=v; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  runIEX: function(){ if (UI.draftPH && UI.draftE>UI.draftS) runColumn({type:'IEX', pH:UI.draftPH, s:UI.draftS, e:UI.draftE}); },
+  assay: function(){ if (S.assayed) return; S.assayed=true; S.hours+=HOURS_ASSAY; save(); var y=window.scrollY; render(); window.scrollTo(0,y); },
+  panel: function(el){ UI.panel = UI.panel===el.dataset.v ? null : el.dataset.v; UI.subGel=null; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  poolStep: function(el){ var w=el.dataset.w, d=+el.dataset.d;
+    if (w==='f') UI.frac=clampPool(UI.frac+d); else S.pool[w]=clampPool(S.pool[w]+d);
+    var y=window.scrollY; render(); window.scrollTo(0,y); },
+  check: function(){ if (S.pool.b<S.pool.a) return; S.checked={a:S.pool.a, b:S.pool.b}; UI.subGel=null; save(); var y=window.scrollY; render(); window.scrollTo(0,y); },
+  poolGel: function(){ UI.subGel='pool'; var y=window.scrollY; render(); window.scrollTo(0,y); },
+  doPool: function(){ if (S.checked && S.checked.a===S.pool.a && S.checked.b===S.pool.b) doPool(); },
+  askAbandon: function(){ modal('<h2>Abandon this step and continue?</h2>'+T.abandon+'<p>This column used '+HOURS_COLUMN+' h'+(S.assayed?' and the assay '+HOURS_ASSAY+' h':'')+'.</p><div class="btns"><button class="btn danger" data-act="abandon">Abandon this step</button><button class="btn" data-act="closeModal">Cancel</button></div>'); },
+  abandon: function(){ S.col=null; S.assayed=false; S.checked=null; UI.modal=null; UI.screen='bench'; UI.panel=null; save(); render(); window.scrollTo(0,0); },
+  saveCanvas: function(el){ var cv=document.getElementById(el.dataset.id); if (!cv) return;
+    var RC=runCtx();
+    var nm = el.dataset.id==='cv-elu' ? colTitle(RC.col) : (el.dataset.id==='cv-gel' ? (UI.gel==='blot'?'Immunoblot':'2D-PAGE')+' '+sampleLabel() : (UI.subBlot?'Immunoblot':'2D-PAGE')+(UI.panel==='frac'?' fraction '+UI.frac:' pool'));
+    savePNG(cv, fileSafe(targetName()+' step '+(el.dataset.id==='cv-gel'?gelAt():RC.step)+' '+nm)); },
+  saveTable: function(){ savePNG(drawTableImage(S.rows, tableTitle()), fileSafe(tableTitle())); },
+  saveCSV: function(){
+    var lines=[['Method','Detail','Protein weight (mg)','Enzyme (Units)','Yield (%)','Enrich','Cost (h/100U)'].join(',')];
+    S.rows.forEach(function(r){ lines.push(['"'+r.m+'"','"'+(r.m==='Initial'?'':r.d)+'"',fx(r.p,2),fx(r.u,2),fx(r.y,2),fx(r.e,3),r.m==='Initial'?'0':fx(r.c,4)].join(',')); });
+    var url='data:text/csv;charset=utf-8,'+encodeURIComponent('﻿'+tableTitle()+'\n'+lines.join('\n'));
+    var a=document.createElement('a'); a.href=url; a.download=fileSafe(tableTitle())+'.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+};
+document.addEventListener('click', function(e){
+  var el=e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  var f=actions[el.dataset.act]; if (f){ e.preventDefault(); f(el); }
+});
+document.addEventListener('input', function(e){
+  var el=e.target;
+  if (el.dataset.est){
+    var k=el.dataset.est, obj = k==='m' ? S.est.mystery : S.est.easy3[+k.slice(1)];
+    obj[el.dataset.f]=el.value; save();
+  }
+});
+document.addEventListener('change', function(e){
+  var el=e.target, y=window.scrollY;
+  if (el.dataset.est){ var k=el.dataset.est, obj = k==='m' ? S.est.mystery : S.est.easy3[+k.slice(1)]; obj[el.dataset.f]=el.value; save(); return; }
+  if (el.dataset.pool){ var v=clampPool(parseFloat(el.value)); if (el.dataset.pool==='f') UI.frac=v; else S.pool[el.dataset.pool]=v; render(); window.scrollTo(0,y); }
+  if (el.dataset.salt){ var s=parseFloat(el.value); s=Math.max(0,Math.min(2,isFinite(s)?Math.round(s*100)/100:0)); if (el.dataset.salt==='s') UI.draftS=s; else UI.draftE=s; render(); window.scrollTo(0,y); }
+});
+// Drag on the elution profile: moves nearest pool edge, or selects a fraction
+function fracFromEvent(cv, ev){ var m=cv._map, r=cv.getBoundingClientRect(); var x=ev.clientX-r.left; return clampPool((x-m.L)/m.pw*NFRAC+0.5); }
+document.addEventListener('pointerdown', function(ev){
+  var cv=ev.target; if (!cv || cv.id!=='cv-elu' || !cv._map) return;
+  if (UI.panel!=='pool' && UI.panel!=='frac') return;
+  if (UI.panel==='pool' && runCtx().ro) return;
+  var f=fracFromEvent(cv, ev);
+  if (UI.panel==='pool') UI.dragEdge = Math.abs(f-S.pool.a) <= Math.abs(f-S.pool.b) ? 'a' : 'b';
+  else UI.dragEdge='f';
+  applyDrag(f); try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+});
+document.addEventListener('pointermove', function(ev){ var cv=ev.target; if (!UI.dragEdge || !cv || cv.id!=='cv-elu') return; applyDrag(fracFromEvent(cv, ev)); });
+function endDrag(){ if (!UI.dragEdge) return; UI.dragEdge=null; var y=window.scrollY; render(); window.scrollTo(0,y); }
+document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
+function applyDrag(f){
+  if (UI.dragEdge==='f'){ UI.frac=f; } else S.pool[UI.dragEdge]=f;
+  var cv=document.getElementById('cv-elu'); if (cv) drawElution(cv);
+  var inp=document.querySelector('[data-pool="'+UI.dragEdge+'"]'); if (inp) inp.value = UI.dragEdge==='f'?UI.frac:S.pool[UI.dragEdge];
+  if (UI.dragEdge==='f'){ var sc=document.getElementById('cv-sub'); if (sc) drawSubGel(sc); }
+}
+var rsz; window.addEventListener('resize', function(){ clearTimeout(rsz); rsz=setTimeout(drawAll, 120); });
+window.addEventListener('pagehide', LMS.finish); window.addEventListener('beforeunload', LMS.finish);
+
+// ---------------- Self-test (#selftest) and screenshot scenarios (#shot=…) ----------------
+function selftest(){
+  var R=[], E=EASY3;
+  function ok(name, cond, info){ R.push((cond?'PASS ':'FAIL ')+name+(info?'  ['+info+']':'')); }
+  ok('Easy3: P1 & P2 same pI, P3 different', Math.abs(E[0].pI-E[1].pI)<0.01 && Math.abs(E[2].pI-6.21)<0.05, E.map(function(p){return p.pI.toFixed(2);}).join(','));
+  ok('Easy3: P2 & P3 same size, P1 larger', E[1].native===20000 && E[2].native===20000 && E[0].native===40000);
+  var multi=COMPLEX.filter(function(p){ return p.chains>1; }).length;
+  ok('Complex mixture: native != subunit MW for multi-subunit proteins', multi>=25, multi+' of 60 have >1 chain');
+  var oneStep=0; RANDOM_POOL.forEach(function(n){ var t=n-1, a=COMPLEX.map(function(p){return p.mg;});
+    // single-column check: GF on every medium and IEX at every pH with a 0–2.0 M gradient, pooling +-2 SD round the target
+    var cols=MEDIA.map(function(m){return {type:'GF',medium:m.key};}).concat([6,7,8].map(function(ph){return {type:'IEX',pH:ph,s:0,e:2};}));
+    cols.forEach(function(c){ var pk=columnPeaks(COMPLEX,a,c); if(!pk[t]) return; var lo=Math.max(1,Math.round(pk[t].c-2*pk[t].sd)), hi=Math.min(NFRAC,Math.round(pk[t].c+2*pk[t].sd));
+      var s=poolAmounts(a,pk,lo,hi); if (s[t]/sum(s)>=0.9) oneStep++; }); });
+  ok('Random mystery proteins cannot be purified with one column', oneStep===0, RANDOM_POOL.length+' proteins in random pool');
+  var a0=E.map(function(p){return p.mg;});
+  var g=columnPeaks(E,a0,{type:'GF',medium:'G100'});
+  ok('G-100 peaks 56/72/72', Math.abs(g[0].c-56)<1 && Math.abs(g[1].c-72)<1 && Math.abs(g[2].c-72)<1, g.map(function(p){return p.c.toFixed(1);}).join(','));
+  var bad=columnPeaks(E,a0,{type:'GF',medium:'P300'});
+  ok('Bio-Gel P-300: all co-elute (poor separation)', Math.abs(bad[0].c-bad[1].c)<0.5 && Math.abs(bad[0].c-bad[2].c)<0.5);
+  var i7=columnPeaks(E,a0,{type:'IEX',pH:7,s:0,e:0.5});
+  ok('pH 7: P1,P2 unbound before fraction 32; P3 bound', i7[0].c<32 && i7[1].c<32 && i7[2].c>32, i7.map(function(p){return p?p.c.toFixed(1):'retained';}).join(','));
+  var i6=columnPeaks(E,a0,{type:'IEX',pH:6,s:0,e:0.5});
+  ok('pH 6: nothing binds (all pI > 6)', i6.every(function(p){return p.c<32;}));
+  var i8=columnPeaks(E,a0,{type:'IEX',pH:8,s:0,e:0.5});
+  ok('pH 8: all bind; P3 retained on 0–0.5 M', i8[0].c>32 && i8[1].c>32 && i8[2]===null);
+  var i8b=columnPeaks(E,a0,{type:'IEX',pH:8,s:0,e:1.0});
+  ok('pH 8, 0–1.0 M: P3 eluted', i8b[2] && i8b[2].c<=125);
+  // Protein 2: GF G-100 pool 65–80, then IEX pH7 pool 10–30
+  var s1=poolAmounts(a0,g,65,80); var g2=columnPeaks(E,s1,{type:'IEX',pH:7,s:0,e:0.5}); var s2=poolAmounts(s1,g2,10,30);
+  var init=makeRow('Initial','',a0,E,1,null,0); init.y=100; init.e=1;
+  var r2=makeRow('Ion exchange','',s2,E,1,init,14);
+  ok('Protein 2 route: pure and high yield', s2[1]/sum(s2)>0.99 && r2.y>95 && Math.abs(r2.e-3)<0.1, 'mg='+sum(s2).toFixed(2)+' yield='+r2.y.toFixed(1)+' enrich='+r2.e.toFixed(2)+' cost='+r2.c.toFixed(3));
+  var sBad=poolAmounts(s1,g2,19,21); var rB=makeRow('x','',sBad,E,1,init,14);
+  ok('Narrow/badly chosen pool reduces yield', rB.y < r2.y-20, 'yield='+rB.y.toFixed(1));
+  // Protein 1 (slides): IEX pH7 pool 10–30, then G-100 pool 50–65
+  var t1=poolAmounts(a0,i7,10,30); var t2=poolAmounts(t1,columnPeaks(E,t1,{type:'GF',medium:'G100'}),50,65);
+  var r1=makeRow('Gel filtration','',t2,E,0,init,10);
+  ok('Protein 1 route (slides): enrich ~3', t2[0]/sum(t2)>0.99 && Math.abs(r1.e-3)<0.1, 'yield='+r1.y.toFixed(1)+' enrich='+r1.e.toFixed(2));
+  ok('Initial row: 30 mg, 2000 U', Math.abs(init.p-30)<1e-9 && Math.abs(init.u-2000)<1e-9);
+  ok('Complex mixture has 60 proteins, pI within gel range', COMPLEX.length===60 && COMPLEX.every(function(p){return p.pI>PH_MIN && p.pI<PH_MAX;}));
+  // UI flow: run GF, assay, check, pool, then reopen the completed step
+  try{
+    UI.shot=true; S=null;
+    actions.startEasy({dataset:{t:'1'}}); UI.draftGF='G100'; actions.runGF(); actions.assay();
+    S.pool={a:65,b:80}; actions.check(); actions.doPool(); UI.modal=null;
+    var flowOK = S.steps.length===1 && S.rows.length===2 && S.hours===7 && Math.abs(S.rows[1].y-99.5)<0.5;
+    actions.viewStep({dataset:{i:'0'}});
+    var reviewOK = document.body.innerHTML.indexOf('Reviewing step 1')>=0 && runCtx().ro && runCtx().assayed;
+    actions.backBench(); actions.gelAt({dataset:{v:'0'}});
+    ok('UI flow: pool records step; step can be reopened read-only', flowOK && reviewOK && UI.view===null && gelAt()===0, 'yield='+S.rows[1].y.toFixed(1));
+    actions.toIEX(); actions.pickPH({dataset:{v:'7'}}); actions.runIEX(); actions.askAbandon(); actions.abandon();
+    ok('UI flow: abandon keeps time cost, no new row', S.rows.length===2 && S.hours===12 && !S.col);
+  }catch(err){ ok('UI flow', false, String(err)); }
+  return R;
+}
+function shot(name){
+  UI.shot=true;
+  function easy(t){ S=newRun('easy3',t,null); S.est.easy3=[{pI:'7.5',mw:'40',ch:'Positively charged'},{pI:'7.5',mw:'20',ch:'Positively charged'},{pI:'6.2',mw:'20',ch:'Negatively charged'}]; }
+  if (name==='start'){ S=null; UI.screen='start'; }
+  else if (name==='bench'){ easy(1); UI.screen='bench'; UI.guide=7; }
+  else if (name==='blot'){ easy(1); UI.screen='bench'; UI.gel='blot'; }
+  else if (name==='gfsetup'){ easy(1); UI.screen='gf'; UI.draftGF='G100'; }
+  else if (name==='iexsetup'){ easy(1); UI.screen='iex'; UI.draftPH=7; }
+  else if (name==='gf'){ easy(1); S.col={type:'GF',medium:'G100'}; S.hours=7; S.assayed=true; S.pool={a:65,b:80}; S.checked={a:65,b:80}; UI.screen='run'; UI.panel='pool'; UI.subGel='pool'; }
+  else if (name==='gfbad'){ easy(1); S.col={type:'GF',medium:'P300'}; S.hours=5; UI.screen='run'; }
+  else if (name==='frac'){ easy(1); S.col={type:'GF',medium:'G100'}; S.hours=5; UI.screen='run'; UI.panel='frac'; UI.frac=72; }
+  else if (name==='iex7' || name==='iex8'){ easy(1); S.col={type:'IEX',pH:name==='iex7'?7:8,s:0,e:0.5}; S.hours=7; S.assayed=true; UI.screen='run'; }
+  else if (name==='table' || name==='review' || name==='after'){ easy(1);
+    var c1={type:'GF',medium:'G100'}, g=columnPeaks(EASY3,S.amounts,c1); S.hours=7; var a=poolAmounts(S.amounts,g,65,80);
+    S.steps.push({col:c1, before:S.amounts.slice(), a:65, b:80, assayed:true});
+    S.rows.push(makeRow('Gel filtration','Sephadex G-100; fractions 65–80',a,EASY3,1,S.rows[0],7)); S.amounts=a;
+    var c2={type:'IEX',pH:7,s:0,e:0.5}, i=columnPeaks(EASY3,a,c2); S.hours=14; var b=poolAmounts(a,i,10,30);
+    S.steps.push({col:c2, before:a.slice(), a:10, b:30, assayed:true});
+    S.rows.push(makeRow('Ion exchange','DEAE-cellulose, pH 7.0, 0.00–0.50 M; fractions 10–30',b,EASY3,1,S.rows[0],14)); S.amounts=b; UI.screen='bench';
+    if (name==='table') UI.drawer='table';
+    if (name==='review'){ UI.view=0; UI.screen='run'; UI.panel='pool'; UI.subBlot=true; }
+    if (name==='after'){ UI.gelAt=2; UI.gel='blot'; } }
+  else if (name==='mystery'){ S=newRun('mystery',12,null); UI.screen='bench'; }
+  else if (name.indexOf('m-')===0){ // m-<protein>-<gf medium | iex pH>
+    var pp=name.split('-'); S=newRun('mystery',+pp[1]-1,null); S.assayed=true; S.hours=7; UI.screen='run';
+    S.col = isNaN(+pp[2]) ? {type:'GF',medium:pp[2]} : {type:'IEX',pH:+pp[2],s:0,e:1}; }
+  render();
+}
+
+// ---------------- Init ----------------
+LMS.init();
+var hash = location.hash || '';
+if (hash.indexOf('#selftest')===0){
+  var res=selftest(); app.innerHTML='<pre id="selftest-out">'+esc(res.join('\n'))+'</pre>'; topbar();
+} else if (hash.indexOf('#shot=')===0){
+  shot(hash.slice(6));
+} else {
+  var saved = LMS.load();
+  if (saved && saved.v===1 && saved.rows && saved.amounts){ S=saved; if (!S.steps) S.steps=[]; UI.screen = S.col ? 'run' : 'bench'; }
+  render();
+}
+})();
+</script>
+</body>
+</html>
